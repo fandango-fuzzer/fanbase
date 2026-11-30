@@ -1,0 +1,12 @@
+title: ics.py
+formats: [ics]
+run: ["{python}", "{dir}/harness.py", "{file}"]
+needs:
+  python: [ics]
+  pip: [ics]
+version: ["{python}", "-c", "import importlib.metadata as m; print(m.version('ics'))"]
+classify:
+  - match: "(?i)^(MemoryError|RecursionError)|maximum recursion|too deep|nesting depth"
+    as: resource-limit
+  - match: "(?i)not supported|unsupported|not implemented"
+    as: unsupported

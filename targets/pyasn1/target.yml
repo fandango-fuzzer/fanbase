@@ -1,0 +1,12 @@
+title: pyasn1 (DER)
+formats: [der]
+run: ["{python}", "{dir}/harness.py", "{file}"]
+needs:
+  python: [pyasn1]
+  pip: [pyasn1]
+version: ["{python}", "-c", "import pyasn1; print(pyasn1.__version__)"]
+classify:
+  - match: "(?i)^(MemoryError|RecursionError)|maximum recursion|too deep|nesting depth"
+    as: resource-limit
+  - match: "(?i)not supported|unsupported|not implemented"
+    as: unsupported

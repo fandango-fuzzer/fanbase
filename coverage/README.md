@@ -37,8 +37,16 @@ it makes so that nothing is compiled on every run.
 | Zstandard | 1.5.7 | commit `f8745da` of `v1.5.7` | the decompressor (`lib/decompress`, and the common code it uses), in C (not its assembly), without the decoders of the legacy formats |
 | Snappy | 1.3.1 | commit `9c28114` of `1.3.1` | the library (`snappy.cc` and its C interface), without BMI2 and SSSE3; the program reads the framing format and checks every CRC-32C, and only the library's decoding is counted |
 | ncompress | 5.0 | commit `e77a84c` of `v5.0` | `compress.c`, the program itself, which decompresses with `-d` and counts as it is |
+| qpdf | 12.2.0 | commit `856d32c` of `v12.2.0` | libqpdf's reading code: the parser and tokenizer, the cross-reference tables and streams, object streams, the objects, the stream decoders (Flate, LZW, ASCII hex and 85, run length, the PNG and TIFF predictors, DCT, with the system's zlib and libjpeg, which are not counted), decryption with its own crypto, the linearization checks, and the pages; not the writer, the job and command-line code, or JSON. The program does what `qpdf --check` does, through the same code, and a warning rejects a file |
+| msgpack-c | 6.1.0 | commit `4458801` of `c-6.1.0` | the unpacker (`unpack.c` and the template it includes) and the zone it allocates in; the program refuses data after the object |
+| toml++ | 3.4.0 | commit `3017243` of `v3.4.0` | the parser and the tables, arrays and values it builds (`include/toml++/impl/`), compiled once as a library with its own `src/toml.cpp`; not the formatters or the path queries |
+| libyaml | 0.2.5 | commit `2c891fc` of `0.2.5` | the reader, scanner, parser and loader; the program loads every document into nodes |
+| libical | 3.0.20 | commit `57ce340` of `v3.0.20` | the parser, the components, properties, parameters and values, times, durations and periods, time zones (its own data) and recurrence rules; the program expands every rule (up to 100 occurrences, for half a second at most) and refuses a file that libical marks with X-LIC-ERROR. The accessors that libical generates at build time are not counted |
+| nifti_clib | 3.0.1 | commit `96b9954` of `v3.0.1` | `nifti2_io.c`, the NIfTI-2 library, which reads NIfTI-1 too, and `znzlib.c`, with the system's zlib; the program reads the header, the extensions and the voxels |
+| OpenSSL | 3.5.9 | commit `45e844f` of `openssl-3.5.9` | its ASN.1 parser (`asn1_parse.c`, `asn1_lib.c`), the template decoder it decodes integers, strings and objects with (`tasn_dec.c`, `tasn_utl.c`, `a_int.c`, `a_object.c`), and the names of objects (`obj_dat.c`); libcrypto is built in C, without assembly. The program does what `openssl asn1parse -inform DER` does |
+| c-ares | 1.34.5 | commit `d3a507e` of `v1.34.5` | its DNS records: the parser, the names (with compression), the records and their fields, and character strings (`src/lib/record/`, not the writer); the program reads back every field of every record |
 
-Everything is compiled with `gcc --coverage -O0` (`g++` for libheif, libjxl, 7-Zip, OTS and Snappy). Each library has a small program (`harness/`) that reads a file the
+Everything is compiled with `gcc --coverage -O0` (`g++` for libheif, libjxl, 7-Zip, OTS, Snappy, qpdf and toml++). Each library has a small program (`harness/`) that reads a file the
 way an application does and exits 0 if the library took it, 1 if it said no, and a name in `libs.json` that says which
 files count (`include` and `exclude`, patterns on the path from the library's source folder; `objects`, if the build also
 makes objects that are not for reading, says which of them gcov is asked about). `cov-reset LIB` clears
@@ -56,7 +64,15 @@ subsetter, and Cantarell, a variable font with CFF2 outlines; WOFF and WOFF2 are
 by `bdftopcf` with other paddings, scan units and byte and bit orders. The compressed files are the same data (this
 image's harnesses, as text, zeros, and bytes from a seeded random) compressed by each format's own tools (gzip, bzip2, xz,
 lzip, lz4, zstd, ncompress, Python's zlib and python-snappy), at their fastest and their best, and with the options that
-change what is in a file (names, checks, filters, blocks, more than one member).
+change what is in a file (names, checks, filters, blocks, more than one member). The PDF files are drawings written by cairo
+(`rsvg-convert`, from the SVG files), a page written by MuPDF (`mutool create`) and pictures written by Pillow, and the
+same files written again by qpdf and MuPDF: with object and cross-reference streams, linearized, uncompressed, as QDF,
+encrypted (AES-256, AES-128 and RC4) and cleaned. MessagePack is written by msgpack and msgspec, from values at the edges of
+each of its forms; TOML by tomlkit and rtoml; YAML by PyYAML, in each of its styles, and by ruamel.yaml; iCalendar by
+icalendar (recurrence rules of every frequency, a time zone, to-dos, journals, alarms) and by ics.py; NIfTI by NiBabel
+(NIfTI-1 and NIfTI-2, each data type, scaling, extensions, big-endian); ASN.1 DER by OpenSSL (values of every type from
+its generator, keys, a certificate, a certificate request, EC parameters, a signed CMS message); and DNS messages by
+dnspython and dnslib (queries, and answers with records of many types and EDNS options).
 
 What this does not tell: it is *line* and *branch* coverage of the reading path, with the library compiled without
 optimisation and without SIMD; codecs a library calls into (zlib, the JPEG codec libtiff uses) are the system's and not

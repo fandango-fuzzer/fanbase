@@ -222,4 +222,52 @@ make -C "$SRC/ncompress" compress CFLAGS="$CFLAGS_COV" LDFLAGS=--coverage > "$BU
     || { tail -30 "$BUILD/ncompress.build.log" >&2; exit 1; }
 mkdir -p "$PREFIX/ncompress/bin" && cp "$SRC/ncompress/compress" "$PREFIX/ncompress/bin/compress"
 
+# --- qpdf 12.2.0, for PDF (its tag is an annotated one: this is its commit): libqpdf alone (no tools, tests or examples),
+# with its own crypto, and the system's zlib and libjpeg, which are not counted
+pin_git qpdf https://github.com/qpdf/qpdf v12.2.0 856d32c610334855d30e96d25eb5f9636fb62f08
+cmake -S "$SRC/qpdf" -B "$BUILD/qpdf" -G Ninja -DCMAKE_BUILD_TYPE=None -DCMAKE_C_FLAGS="$CFLAGS_COV" -DCMAKE_CXX_FLAGS="$CFLAGS_COV" \
+    -DBUILD_SHARED_LIBS=OFF -DBUILD_STATIC_LIBS=ON -DUSE_IMPLICIT_CRYPTO=OFF -DREQUIRE_CRYPTO_NATIVE=ON -DBUILD_DOC=OFF \
+    -DINSTALL_EXAMPLES=OFF > "$BUILD/qpdf.cmake.log" 2>&1 || { tail -30 "$BUILD/qpdf.cmake.log" >&2; exit 1; }
+cmake --build "$BUILD/qpdf" --target libqpdf > "$BUILD/qpdf.build.log" 2>&1 || { tail -30 "$BUILD/qpdf.build.log" >&2; exit 1; }
+
+# --- msgpack-c 6.1.0 (C), for MessagePack
+pin_git msgpack-c https://github.com/msgpack/msgpack-c c-6.1.0 445880108a1d171f755ff6ac77e03fbebbb23729
+cmake_build msgpack-c -DMSGPACK_BUILD_TESTS=OFF -DMSGPACK_BUILD_EXAMPLES=OFF
+
+# --- toml++ 3.4.0, for TOML: a header library, compiled once as the library it can also be (its own src/toml.cpp)
+pin_git tomlplusplus https://github.com/marzer/tomlplusplus v3.4.0 30172438cee64926dc41fdd9c11fb3ba5b2ba9de
+mkdir -p "$BUILD/tomlplusplus"
+g++ $CFLAGS_COV -std=c++17 -I"$SRC/tomlplusplus/include" -c "$SRC/tomlplusplus/src/toml.cpp" -o "$BUILD/tomlplusplus/toml.o"
+ar rcs "$BUILD/tomlplusplus/libtomlplusplus.a" "$BUILD/tomlplusplus/toml.o"
+
+# --- libyaml 0.2.5, for YAML (its tag is an annotated one: this is its commit)
+pin_git libyaml https://github.com/yaml/libyaml 0.2.5 2c891fc7a770e8ba2fec34fc6b545c672beb37e6
+cmake_build libyaml -DBUILD_TESTING=OFF
+
+# --- libical 3.0.20, for iCalendar (its tag is an annotated one: this is its commit), with its own time zones; no
+# bindings, documentation or tests
+pin_git libical https://github.com/libical/libical v3.0.20 57ce34025066935f356fd539e6deb7a7a9952618
+cmake_build libical -DSTATIC_ONLY=ON -DICAL_GLIB=OFF -DICAL_BUILD_DOCS=OFF -DLIBICAL_BUILD_TESTING=OFF -DWITH_CXX_BINDINGS=OFF \
+    -DGOBJECT_INTROSPECTION=OFF -DICAL_ERRORS_ARE_FATAL=OFF -DUSE_BUILTIN_TZDATA=ON -DCMAKE_DISABLE_FIND_PACKAGE_ICU=ON \
+    -DCMAKE_DISABLE_FIND_PACKAGE_BDB=ON
+
+# --- nifti_clib 3.0.1, for NIfTI (its tag is an annotated one: this is its commit): its NIfTI-2 library, which reads
+# NIfTI-1 too, and znzlib, with the system's zlib; no tools
+pin_git nifti_clib https://github.com/NIFTI-Imaging/nifti_clib v3.0.1 96b9954fafcf3bd69a4ee2091b0d707ed2077697
+cmake_build nifti_clib -DNIFTI_BUILD_APPLICATIONS=OFF -DUSE_NIFTICDF_CODE=OFF -DUSE_NIFTI2_CODE=ON -DUSE_CIFTI_CODE=OFF \
+    -DUSE_FSL_CODE=OFF -DBUILD_TESTING=OFF
+
+# --- OpenSSL 3.5.9, for ASN.1 DER (its tag is an annotated one: this is its commit): libcrypto alone, in C (no assembly)
+pin_git openssl https://github.com/openssl/openssl openssl-3.5.9 45e844fa2a14ec92d146bd8f5778ac130b6625fb
+mkdir -p "$BUILD/openssl"
+(cd "$BUILD/openssl" && "$SRC/openssl/Configure" no-shared no-asm no-apps no-tests no-docs no-module no-dso no-engine \
+    --prefix="$PREFIX/openssl" CFLAGS="$CFLAGS_COV" LDFLAGS=--coverage > "$BUILD/openssl.configure.log" 2>&1) \
+    || { tail -30 "$BUILD/openssl.configure.log" >&2; exit 1; }
+{ make -C "$BUILD/openssl" -j"$(nproc)" build_generated && make -C "$BUILD/openssl" -j"$(nproc)" libcrypto.a; } \
+    > "$BUILD/openssl.build.log" 2>&1 || { tail -30 "$BUILD/openssl.build.log" >&2; exit 1; }
+
+# --- c-ares 1.34.5, for DNS messages (its tag is an annotated one: this is its commit); no tools or tests
+pin_git c-ares https://github.com/c-ares/c-ares v1.34.5 d3a507e920e7af18a5efb7f9f1d8044ed4750013
+cmake_build c-ares -DCARES_STATIC=ON -DCARES_SHARED=OFF -DCARES_BUILD_TOOLS=OFF -DCARES_BUILD_TESTS=OFF -DCARES_THREADS=OFF
+
 echo "built:"; ls "$PREFIX"

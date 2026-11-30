@@ -1,0 +1,9 @@
+title: OpenSSL (asn1parse)
+formats: [der]
+run: ["openssl", "asn1parse", "-inform", "DER", "-in", "{file}"]   # openssl asn1parse -inform DER: every value parsed (it reads BER as well)
+needs:
+  commands: ["openssl"]
+version: ["openssl", "version"]
+classify:
+  - match: "(?i)out of memory|cannot allocate|too deep|nesting"
+    as: resource-limit

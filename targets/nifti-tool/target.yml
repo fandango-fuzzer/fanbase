@@ -1,0 +1,11 @@
+title: NIfTI C library (nifti_tool)
+formats: [nii]
+run: ["{python}", "{dir}/harness.py", "{file}"]   # nifti_tool -check_hdr -check_nim: the header and the image it describes (not the voxels)
+needs:
+  commands: [nifti_tool]
+version: [nifti_tool, -nifti_ver]
+classify:
+  - match: "(?i)not supported"
+    as: unsupported
+  - match: "(?i)out of memory|cannot allocate"
+    as: resource-limit

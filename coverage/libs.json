@@ -508,5 +508,77 @@
     "objects": "^libavformat/icodec\\.|^libavcodec/bmp\\.",
     "include": "^libavformat/icodec\\.c$|^libavcodec/bmp\\.c$",
     "exclude": "^$"
+  },
+  "qpdf": {
+    "title": "qpdf (libqpdf)",
+    "version": "12.2.0",
+    "src": "/opt/cov/src/qpdf",
+    "build": "/opt/cov/build/qpdf",
+    "objects": "/libqpdf_object\\.dir/(QPDF|QPDF_objects|QPDF_encryption|QPDF_linearization|QPDF_optimization|QPDF_pages|QPDF_Stream|QPDF_Array|QPDF_Dictionary|QPDF_String|QPDF_Name|QPDFObjectHandle|QPDFObject|QPDFParser|QPDFTokenizer|QPDFXRefEntry|QPDFPageDocumentHelper|QPDFPageObjectHelper|SF_FlateLzwDecode|Pl_(Flate|LZWDecoder|ASCII85Decoder|ASCIIHexDecoder|RunLength|PNGFilter|TIFFPredictor|DCT|AES_PDF|RC4|QPDFTokenizer)|AES_PDF_native|RC4_native|MD5_native|SHA2_native|rijndael|BitStream|InputSource|BufferInputSource|FileInputSource|OffsetInputSource)\\.cc\\.gcno$",
+    "include": "^libqpdf/(QPDF|QPDF_objects|QPDF_encryption|QPDF_linearization|QPDF_optimization|QPDF_pages|QPDF_Stream|QPDF_Array|QPDF_Dictionary|QPDF_String|QPDF_Name|QPDFObjectHandle|QPDFObject|QPDFParser|QPDFTokenizer|QPDFXRefEntry|QPDFPageDocumentHelper|QPDFPageObjectHelper|SF_FlateLzwDecode|Pl_(Flate|LZWDecoder|ASCII85Decoder|ASCIIHexDecoder|RunLength|PNGFilter|TIFFPredictor|DCT|AES_PDF|RC4|QPDFTokenizer)|AES_PDF_native|RC4_native|MD5_native|SHA2_native|rijndael|BitStream|InputSource|BufferInputSource|FileInputSource|OffsetInputSource)\\.cc$",
+    "exclude": "^$"
+  },
+  "msgpack-c": {
+    "title": "msgpack-c",
+    "version": "6.1.0",
+    "src": "/opt/cov/src/msgpack-c",
+    "build": "/opt/cov/build/msgpack-c",
+    "objects": "/msgpack-c\\.dir/src/(unpack|zone)\\.c\\.gcno$",
+    "include": "^(src/(unpack|zone)\\.c|include/msgpack/(unpack_template|unpack|zone)\\.h)$",
+    "exclude": "^$"
+  },
+  "tomlplusplus": {
+    "title": "toml++",
+    "version": "3.4.0",
+    "src": "/opt/cov/src/tomlplusplus",
+    "build": "/opt/cov/build/tomlplusplus",
+    "objects": "^toml\\.gcno$",
+    "include": "^include/toml\\+\\+/impl/",
+    "exclude": "/((toml|json|yaml)_formatter|formatter|print_to_stream|at_path|path)\\.(inl|hpp)$"
+  },
+  "libyaml": {
+    "title": "libyaml",
+    "version": "0.2.5",
+    "src": "/opt/cov/src/libyaml",
+    "build": "/opt/cov/build/libyaml",
+    "objects": "/yaml\\.dir/src/(reader|scanner|parser|loader)\\.c\\.gcno$",
+    "include": "^src/(reader|scanner|parser|loader)\\.c$",
+    "exclude": "^$"
+  },
+  "libical": {
+    "title": "libical",
+    "version": "3.0.20",
+    "src": "/opt/cov/src/libical",
+    "build": "/opt/cov/build/libical",
+    "objects": "/ical\\.dir/(icalparser|icalcomponent|icalproperty|icalparameter|icalvalue|icalrecur|icaltime|icalduration|icalperiod|icaltypes|icaltimezone|caldate)\\.c\\.gcno$",
+    "include": "^src/libical/(icalparser|icalcomponent|icalproperty|icalparameter|icalvalue|icalrecur|icaltime|icalduration|icalperiod|icaltypes|icaltimezone|caldate)\\.c$",
+    "exclude": "^$"
+  },
+  "nifti_clib": {
+    "title": "nifti_clib (nifti2_io)",
+    "version": "3.0.1",
+    "src": "/opt/cov/src/nifti_clib",
+    "build": "/opt/cov/build/nifti_clib",
+    "objects": "/(nifti2|znz)\\.dir/",
+    "include": "^(nifti2/nifti2_io|znzlib/znzlib)\\.c$",
+    "exclude": "^$"
+  },
+  "openssl-asn1": {
+    "title": "OpenSSL (its ASN.1 parser)",
+    "version": "3.5.9",
+    "src": "/opt/cov/src/openssl",
+    "build": "/opt/cov/build/openssl",
+    "objects": "^crypto/(asn1|objects)/libcrypto-lib-(asn1_parse|asn1_lib|tasn_dec|tasn_utl|a_int|a_object|obj_dat)\\.gcno$",
+    "include": "^crypto/(asn1/(asn1_parse|asn1_lib|tasn_dec|tasn_utl|a_int|a_object)|objects/obj_dat)\\.c$",
+    "exclude": "^$"
+  },
+  "c-ares": {
+    "title": "c-ares",
+    "version": "1.34.5",
+    "src": "/opt/cov/src/c-ares",
+    "build": "/opt/cov/build/c-ares",
+    "objects": "/c-ares\\.dir/record/ares_dns_(parse|record|name|mapping|multistring)\\.c\\.gcno$",
+    "include": "^src/lib/record/ares_dns_(parse|record|name|mapping|multistring)\\.c$",
+    "exclude": "^$"
   }
 }

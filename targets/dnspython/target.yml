@@ -1,0 +1,12 @@
+title: dnspython
+formats: [dns]
+run: ["{python}", "{dir}/harness.py", "{file}"]
+needs:
+  python: [dns]
+  pip: [dnspython]
+version: ["{python}", "-c", "import dns.version; print(dns.version.version)"]
+classify:
+  - match: "(?i)^(MemoryError|RecursionError)|maximum recursion|too deep|nesting depth"
+    as: resource-limit
+  - match: "(?i)not supported|unsupported|not implemented"
+    as: unsupported
