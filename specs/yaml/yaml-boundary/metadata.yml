@@ -1,0 +1,15 @@
+format: yaml
+kind: yaml-boundary
+description: 'Same as yaml, at the edges: merge keys, sets, ordered maps and pairs,
+  verbatim and non-specific tags, explicit keys, deep nesting, scalars over lines,
+  indentation indicators, YAML 1.1 forms, a byte-order mark'
+fanbase: 0.5.0
+fandango: '>=1.3'
+requires: []
+authors:
+- The Fandango Fuzzer Team
+license: Apache-2.0
+extends:
+- yaml
+decodes: always
+version: '1.0'

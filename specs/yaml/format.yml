@@ -1,0 +1,10 @@
+# What is true of every spec of this format. A spec's own metadata.yml wins.
+title: YAML
+mime: application/yaml
+extensions:
+- yaml
+- yml
+reference: https://yaml.org/spec/1.2.2/
+targets:
+- pyyaml
+- ruamel-yaml

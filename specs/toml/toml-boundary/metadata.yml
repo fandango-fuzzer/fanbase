@@ -1,0 +1,15 @@
+format: toml
+kind: toml-boundary
+description: 'Same as toml, at the edges: extreme numbers, strings with every escape
+  and quotes at their ends, odd keys and headers, a super-table after its sub-table,
+  deep nesting, leap days, CRLF'
+fanbase: 0.5.0
+fandango: '>=1.3'
+requires: []
+authors:
+- The Fandango Fuzzer Team
+license: Apache-2.0
+extends:
+- toml
+decodes: always
+version: '1.0'

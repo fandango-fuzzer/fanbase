@@ -1,0 +1,11 @@
+# What is true of every spec of this format. A spec's own metadata.yml wins.
+title: ASN.1 DER
+mime: application/x-der
+extensions:
+- der
+- ber
+reference: https://www.itu.int/rec/T-REC-X.690
+targets:
+- openssl-asn1parse
+- pyasn1
+- asn1crypto

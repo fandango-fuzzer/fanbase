@@ -1,0 +1,9 @@
+# What is true of every spec of this format. A spec's own metadata.yml wins.
+title: NIfTI
+mime: application/x-nifti
+extensions:
+- nii
+reference: https://nifti.nimh.nih.gov/nifti-1/
+targets:
+- nibabel
+- nifti-tool

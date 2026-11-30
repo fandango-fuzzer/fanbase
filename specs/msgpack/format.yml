@@ -1,0 +1,10 @@
+# What is true of every spec of this format. A spec's own metadata.yml wins.
+title: MessagePack
+mime: application/msgpack
+extensions:
+- msgpack
+- mpk
+reference: https://github.com/msgpack/msgpack/blob/master/spec.md
+targets:
+- python-msgpack
+- msgspec
