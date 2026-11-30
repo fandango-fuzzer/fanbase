@@ -1,0 +1,9 @@
+title: MuPDF (mutool)
+formats: [pdf]
+run: ["mutool", "draw", "-q", "-o", "/dev/null", "-r", "10", "{file}"]   # mutool draw: every page drawn, at 10 dpi, to nothing
+needs:
+  commands: ["mutool"]
+version: ["mutool", "-v"]
+classify:
+  - match: "(?i)out of memory|cannot allocate|too deep|nesting"
+    as: resource-limit

@@ -1,0 +1,12 @@
+title: PyYAML (its Python loader)
+formats: [yaml]
+run: ["{python}", "{dir}/harness.py", "{file}"]
+needs:
+  python: [yaml]
+  pip: [PyYAML]
+version: ["{python}", "-c", "import yaml; print(yaml.__version__)"]
+classify:
+  - match: "(?i)^(MemoryError|RecursionError)|maximum recursion|too deep|nesting depth"
+    as: resource-limit
+  - match: "(?i)not supported|unsupported|not implemented"
+    as: unsupported

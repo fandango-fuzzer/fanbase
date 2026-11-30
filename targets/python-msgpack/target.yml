@@ -1,0 +1,12 @@
+title: msgpack (Python)
+formats: [msgpack]
+run: ["{python}", "{dir}/harness.py", "{file}"]
+needs:
+  python: [msgpack]
+  pip: [msgpack]
+version: ["{python}", "-c", "import msgpack; print('.'.join(map(str, msgpack.version)))"]
+classify:
+  - match: "(?i)^(MemoryError|RecursionError)|maximum recursion|too deep|nesting depth"
+    as: resource-limit
+  - match: "(?i)not supported|unsupported|not implemented"
+    as: unsupported

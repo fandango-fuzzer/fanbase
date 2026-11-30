@@ -75,6 +75,27 @@ A target is code that the evaluation runs, so a change to one is reviewed like a
 | `python-zlib` | zlib | Python's `zlib`: the one stream, its Adler-32 checked, and nothing after it; a stream that needs a preset dictionary is unsupported |
 | `python-snappy` | sz | Python package python-snappy, its reader of the framing format (the blocks are Google's Snappy); every CRC-32C is checked |
 | `cramjam` | sz | Python package cramjam, whose Snappy is the Rust crate snap, an implementation apart from Google's; every CRC-32C is checked |
+| `qpdf` | pdf | `qpdf`; `qpdf --check` reads the structure, every object and every stream, and parses the content of every page. A warning rejects the file |
+| `poppler` | pdf | `pdftoppm` (`poppler-utils`); every page is drawn, at 10 dpi |
+| `mutool` | pdf | `mutool` (`mupdf-tools`); `mutool draw` draws every page, at 10 dpi |
+| `pypdf` | pdf | Python package pypdf; the file is read, and the text of every page extracted |
+| `pikepdf` | pdf | Python package pikepdf (qpdf's library); the file is opened, and the content stream of every page parsed |
+| `python-msgpack` | msgpack | Python package msgpack; the file must be one value, and nothing after it. It refuses the extension types that MessagePack keeps for itself (all but the timestamp) |
+| `msgspec` | msgpack | Python package msgspec; the file must be one value |
+| `python-tomllib` | toml | Python's own `tomllib` (TOML 1.0) |
+| `tomlkit` | toml | Python package tomlkit, which keeps a document's style |
+| `rtoml` | toml | Python package rtoml (the Rust crate toml) |
+| `pyyaml` | yaml | Python package PyYAML, its safe loader in pure Python (YAML 1.1); every document is loaded |
+| `ruamel-yaml` | yaml | Python package ruamel.yaml, its safe loader in pure Python (YAML 1.2); every document is loaded |
+| `icalendar` | ics | Python package icalendar |
+| `ics-py` | ics | Python package ics (ics.py) |
+| `nibabel` | nii | Python package NiBabel; the header and every voxel are read |
+| `nifti-tool` | nii | `nifti_tool` (`nifti-bin`): its checks of the header and of the image it describes, not of the voxels. It exits 0 whatever it finds, so a small wrapper reads what it says; it cannot check NIfTI-2, which is counted as unsupported |
+| `openssl-asn1parse` | der | `openssl asn1parse -inform DER`; every value is parsed (it reads BER as well) |
+| `pyasn1` | der | Python package pyasn1, its DER decoder, without a schema; the file must be one value, and nothing after it |
+| `asn1crypto` | der | Python package asn1crypto; one value, read strictly and turned into Python values |
+| `dnspython` | dns | Python package dnspython; a message in wire format |
+| `dnslib` | dns | Python package dnslib; a message in wire format |
 
 The `*-cov` targets are the libraries built to be measured, from [`coverage/`](../coverage/README.md), and run only in
 its image, with `fanbase evaluate --coverage`: they are not named by any format, and `fanbase targets` shows them as
@@ -128,7 +149,8 @@ not ready anywhere else.
 
 On Debian or Ubuntu: `apt install imagemagick ffmpeg libjpeg-turbo-progs libtiff-tools webp giflib-tools pngcheck librsvg2-bin libjxl-tools
 flac mpg123 faad vorbis-tools libarchive-tools 7zip 7zip-rar unzip cpio cabextract unrar arj unar libxml2-utils expat libxerces-c-samples jq
-yajl-tools nodejs opentype-sanitizer woff2 woff-tools pcf2bdf` (`unrar` and `7zip-rar` are in Debian's non-free and Ubuntu's multiverse), and `pip install Pillow pillow-heif soundfile cbor2 cbor-diag fonttools brotli`. `fanbase targets` says which of them can run on your machine.
+yajl-tools nodejs opentype-sanitizer woff2 woff-tools pcf2bdf qpdf poppler-utils mupdf-tools nifti-bin` (`unrar` and `7zip-rar` are in Debian's non-free and Ubuntu's multiverse), and `pip install Pillow pillow-heif soundfile cbor2 cbor-diag fonttools brotli pypdf pikepdf msgpack msgspec tomlkit rtoml
+pyyaml ruamel.yaml icalendar ics nibabel pyasn1 asn1crypto dnspython dnslib`. `fanbase targets` says which of them can run on your machine.
 
 **Where a target runs.** On a pull request (`evaluate.yml`), with a read-only token and no secrets, because a pull
 request from a fork brings its own targets. On `main`, once a week and by hand (`evaluate-main.yml`), in a job that

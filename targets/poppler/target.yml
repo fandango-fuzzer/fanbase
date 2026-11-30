@@ -1,0 +1,9 @@
+title: Poppler (pdftoppm)
+formats: [pdf]
+run: ["{python}", "{dir}/harness.py", "{file}"]   # pdftoppm: every page drawn at 10 dpi
+needs:
+  commands: [pdftoppm]
+version: [pdftoppm, -v]
+classify:
+  - match: "(?i)out of memory|cannot allocate"
+    as: resource-limit
