@@ -1,0 +1,13 @@
+title: libyaml's parser and loader, built to be measured
+formats: [yaml]
+run: ["/opt/cov/bin/yaml-harness", "{file}"]   # every document loaded into nodes
+needs:
+  commands: [yaml-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "libyaml"]
+classify:
+  - match: "(?i)out of memory"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "libyaml"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "libyaml"]
+  seeds: ["/opt/cov/seeds/yaml/*"]

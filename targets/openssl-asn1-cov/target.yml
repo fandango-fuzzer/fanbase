@@ -1,0 +1,13 @@
+title: OpenSSL's ASN.1 parser, built to be measured
+formats: [der]
+run: ["/opt/cov/bin/der-harness", "{file}"]   # what `openssl asn1parse -inform DER` does: it reads BER as well
+needs:
+  commands: [der-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "openssl-asn1"]
+classify:
+  - match: "(?i)out of memory|too deep|nested too deep|malloc failure"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "openssl-asn1"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "openssl-asn1"]
+  seeds: ["/opt/cov/seeds/der/*"]

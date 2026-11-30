@@ -7,13 +7,17 @@
 # read (made by WinRAR). The XML files are written by hand (seed-sources/xml/), and the SVG ones count as XML too; JSON
 # is written by Python's json, and CBOR by cbor2, with the examples of RFC 8949's appendix A. TGA, QOI, Radiance HDR, ICO,
 # PSD and farbfeld are made by ImageMagick, and some of them by FFmpeg's and Pillow's writers too.
+# PDF files are written by cairo, MuPDF and Pillow, and again by qpdf and MuPDF in the ways they can write one; the
+# other formats by the libraries that write them (msgpack, tomlkit, PyYAML, icalendar, nibabel, dnspython and others),
+# and ASN.1 DER by OpenSSL (its generator of values, keys, certificates).
 set -eu
 OUT=/opt/cov/seeds
 mkdir -p "$OUT/png" "$OUT/jpeg" "$OUT/gif" "$OUT/tiff" "$OUT/webp" "$OUT/bmp" "$OUT/heic" "$OUT/jxl" "$OUT/ppm" "$OUT/xbm" "$OUT/xpm" "$OUT/svg" \
     "$OUT/wav" "$OUT/flac" "$OUT/ogg" "$OUT/mp3" "$OUT/aac" \
     "$OUT/zip" "$OUT/tar" "$OUT/7z" "$OUT/rar" "$OUT/cab" "$OUT/cpio" "$OUT/arj" "$OUT/ar" \
     "$OUT/xml" "$OUT/json" "$OUT/cbor" "$OUT/ttf" "$OUT/otf" "$OUT/woff" "$OUT/woff2" "$OUT/pcf" \
-    "$OUT/tga" "$OUT/qoi" "$OUT/hdr" "$OUT/ico" "$OUT/psd" "$OUT/farbfeld"
+    "$OUT/tga" "$OUT/qoi" "$OUT/hdr" "$OUT/ico" "$OUT/psd" "$OUT/farbfeld" \
+    "$OUT/pdf" "$OUT/msgpack" "$OUT/toml" "$OUT/yaml" "$OUT/ics" "$OUT/nii" "$OUT/der" "$OUT/dns"
 cd /tmp
 convert rose: -resize 70x46 base.png
 
@@ -388,6 +392,316 @@ for wbits, strategy, name in ((9, zlib.Z_DEFAULT_STRATEGY, "window-512"), (15, z
     open(f"{out}/zlib/{name}.zlib", "wb").write(c.compress(data["text"]) + c.flush())
 PYTHON
 rm -f text.txt zeros.bin noise.bin
+
+# PDF: drawings that cairo writes (rsvg-convert, from the SVG files), a page that MuPDF writes from its own content stream
+# (mutool create), and pictures that Pillow writes; then written again by qpdf and MuPDF in the ways they can write a
+# file: object and cross-reference streams, linearized, uncompressed, QDF, encrypted (AES-256, AES-128, RC4), cleaned
+for name in shapes paths gradients style; do
+    rsvg-convert -f pdf -o "$OUT/pdf/cairo-$name.pdf" "/opt/cov/seed-sources/svg/$name.svg"
+done
+cat > page.txt <<'PAGE'
+%%MediaBox 0 0 300 200
+%%Font F1 Helvetica
+1 0 0 RG 0 0 1 rg 20 20 100 60 re B
+q 0.5 w [4 2] 0 d 10 150 m 290 150 l 150 190 l h S Q
+BT /F1 18 Tf 30 120 Td (Hello, PDF) Tj 0 -24 Td [(Kerned) -200 (text)] TJ ET
+PAGE
+mutool create -o "$OUT/pdf/mupdf-create.pdf" page.txt
+python3 - "$OUT/pdf" <<'PYTHON'
+import sys
+from PIL import Image
+out = sys.argv[1]
+image = Image.open("base.png").convert("RGB")
+image.save(f"{out}/pillow-jpeg.pdf", resolution=72)
+image.save(f"{out}/pillow-pages.pdf", save_all=True, append_images=[image.convert("L"), image.rotate(90, expand=True)])
+PYTHON
+base="$OUT/pdf/cairo-shapes.pdf"
+qpdf --object-streams=generate "$base" "$OUT/pdf/qpdf-object-streams.pdf"
+qpdf --linearize "$base" "$OUT/pdf/qpdf-linearized.pdf"
+qpdf --qdf --object-streams=disable "$base" "$OUT/pdf/qpdf-qdf.pdf"
+qpdf --stream-data=uncompress "$OUT/pdf/pillow-pages.pdf" "$OUT/pdf/qpdf-uncompressed.pdf"
+qpdf --encrypt --user-password= --owner-password=owner --bits=256 -- "$base" "$OUT/pdf/qpdf-aes256.pdf"
+qpdf --encrypt --user-password= --owner-password=owner --bits=128 --use-aes=y -- "$base" "$OUT/pdf/qpdf-aes128.pdf"
+qpdf --allow-weak-crypto --encrypt --user-password= --owner-password=owner --bits=128 --use-aes=n -- "$base" "$OUT/pdf/qpdf-rc4.pdf"
+qpdf --empty --pages "$base" "$OUT/pdf/mupdf-create.pdf" "$OUT/pdf/pillow-jpeg.pdf" -- "$OUT/pdf/qpdf-merged.pdf"
+mutool clean -d "$OUT/pdf/cairo-paths.pdf" "$OUT/pdf/mupdf-decompressed.pdf"
+mutool clean -gggz "$OUT/pdf/qpdf-merged.pdf" "$OUT/pdf/mupdf-compressed.pdf"
+rm -f page.txt
+
+# MessagePack, by msgpack (Python) from values at the edges of each of its forms (fixint to 64 bits, floats of 32 and
+# 64 bits, strings, binary and extensions of every length form, timestamps of 32, 64 and 96 bits), and by msgspec
+python3 - "$OUT/msgpack" <<'PYTHON'
+import msgpack, msgspec, sys
+out = sys.argv[1]
+values = {
+    "integers": [0, 1, 127, 128, 255, 256, 65535, 65536, 2**32 - 1, 2**32, 2**64 - 1,
+                 -1, -32, -33, -128, -129, -32768, -32769, -2**31, -2**31 - 1, -2**63],
+    "floats": [0.0, -0.0, 1.5, 3.141592653589793, 1e300, -2.5e-310, float("inf"), float("-inf"), float("nan")],
+    "strings": ["", "a", "x" * 31, "y" * 32, "z" * 255, "w" * 256, "v" * 65536, "ünïcödé ✓ 漢字"],
+    "binary": [b"", b"\x00\xff", bytes(range(256)), bytes(65536)],
+    "extensions": [msgpack.ExtType(code, bytes(range(size % 256)) * (size // 256 + 1))
+                   for code, size in ((1, 1), (2, 2), (3, 4), (4, 8), (5, 16), (6, 3), (7, 300), (127, 70000), (42, 17))],
+    "timestamps": [msgpack.Timestamp(0), msgpack.Timestamp(2**32 - 1), msgpack.Timestamp(1, 5),
+                   msgpack.Timestamp(2**34 - 1, 999999999), msgpack.Timestamp(-1, 0), msgpack.Timestamp(2**40, 7)],
+    "nested": {"a": [1, [2, [3, [4, {"b": [None, True, False]}]]]], "": {}, "list": []},
+    "big array": list(range(70000)),
+    "big map": {str(i): i for i in range(70000)},
+    "map16": {i: -i for i in range(20)},
+}
+record = {"name": "Fandango", "version": [1, 3, 1], "ok": True, "ratio": 0.75, "tags": ["fuzzer", "grammar"], "data": b"\x89PNG"}
+for name, value in values.items():
+    open(f"{out}/{name.replace(' ', '-')}.msgpack", "wb").write(msgpack.packb(value))
+open(f"{out}/record.msgpack", "wb").write(msgpack.packb(record))
+open(f"{out}/single-floats.msgpack", "wb").write(msgpack.packb([0.0, -0.0, 1.5, 3.4e38, 1e-40, float("inf"), float("nan")], use_single_float=True))
+open(f"{out}/msgspec-record.msgpack", "wb").write(msgspec.msgpack.encode(record))
+open(f"{out}/scalar.msgpack", "wb").write(msgpack.packb(42))
+PYTHON
+
+# TOML, by tomlkit (tables, arrays of tables, inline tables, dotted keys, every kind of string, number and date, comments)
+# and by rtoml
+python3 - "$OUT/toml" <<'PYTHON'
+import datetime, rtoml, sys, tomlkit
+out = sys.argv[1]
+data = {
+    "title": "TOML seeds", "integer": 42, "negative": -17, "big": 9223372036854775807, "float": 3.14159, "exponent": -1e-10,
+    "infinity": float("inf"), "boolean": True,
+    "offset-date-time": datetime.datetime(1979, 5, 27, 7, 32, tzinfo=datetime.timezone(datetime.timedelta(hours=-8))),
+    "local-date-time": datetime.datetime(1979, 5, 27, 0, 32, 0, 999999), "local-date": datetime.date(1979, 5, 27),
+    "local-time": datetime.time(7, 32, 0, 500000),
+    "array": [1, 2, 3], "mixed": [[1, 2], ["a", "b"], [1.5, True]], "empty": [],
+    "owner": {"name": "Tom Preston-Werner", "unicode": "Ünïcödé ✓ \"quoted\" \\ \t tab"},
+    "database": {"ports": [8000, 8001, 8002], "limits": {"cpu": 79.5, "memory": 2048}},
+    "products": [{"name": "Hammer", "sku": 738594937}, {}, {"name": "Nail", "sku": 284758393, "color": "gray"}],
+}
+open(f"{out}/tomlkit.toml", "w").write(tomlkit.dumps(data))
+open(f"{out}/rtoml.toml", "w").write(rtoml.dumps(data))
+doc = tomlkit.document()
+doc.add(tomlkit.comment("written with tomlkit's items, one of each"))
+doc.add("literal", tomlkit.string("C:\\Users\\path", literal=True))
+doc.add("multiline", tomlkit.string("Roses are red\nViolets are blue\n", multiline=True))
+doc.add("multiline-literal", tomlkit.string("first line\n  raw \\n text\n", literal=True, multiline=True))
+doc.add("hex", tomlkit.integer("0xDEADBEEF")); doc.add("octal", tomlkit.integer("0o755")); doc.add("binary", tomlkit.integer("0b1101"))
+doc.add("underscores", tomlkit.integer("1_000_000")); doc.add("nan", tomlkit.float_("nan"))
+doc.add(tomlkit.nl())
+point = tomlkit.inline_table(); point.update({"x": 1, "y": -2, "label": "origin"}); doc.add("point", point)
+fruit = tomlkit.table(); fruit.add("name", "apple"); fruit.add(tomlkit.comment("a dotted key inside a table"))
+physical = tomlkit.table(is_super_table=True); physical.add("color", "red"); fruit.add("physical", physical)
+doc.add("fruit", fruit)
+servers = tomlkit.aot()
+for name, ip in (("alpha", "10.0.0.1"), ("beta", "10.0.0.2")):
+    t = tomlkit.table(); t.add("name", name); t.add("ip", ip); servers.append(t)
+doc.add("servers", servers)
+open(f"{out}/tomlkit-items.toml", "w").write(tomlkit.dumps(doc))
+open(f"{out}/empty.toml", "w").write("")
+PYTHON
+
+# YAML, by PyYAML in each of its styles (block, flow, canonical, quoted, literal, several documents, anchors and
+# aliases, tags, binary, Unicode) and by ruamel.yaml (comments, block scalars, YAML 1.2 directive)
+python3 - "$OUT/yaml" <<'PYTHON'
+import datetime, io, sys, yaml
+from ruamel.yaml import YAML
+from ruamel.yaml.scalarstring import FoldedScalarString, LiteralScalarString
+out = sys.argv[1]
+shared = {"host": "localhost", "port": 5432}
+data = {"name": "YAML seeds", "version": 1.2, "count": 42, "negative": -7, "octal": 0o17, "big": 2**70, "on": True,
+        "nothing": None, "date": datetime.date(2001, 12, 14), "time": datetime.datetime(2001, 12, 14, 21, 59, 43, 100000),
+        "list": [1, "two", 3.0, [4, [5]], {"six": 6}], "empty list": [], "empty map": {},
+        "text": "a line\nanother line\n", "unicode": "Ünïcödé ✓ 漢字", "quotes": "it's \"quoted\": # not a comment",
+        "development": shared, "production": shared, "binary": b"\x00\x01\x89PNG\xff", "set": {1, 2, 3}}
+open(f"{out}/block.yaml", "w").write(yaml.dump(data, allow_unicode=True))
+open(f"{out}/flow.yaml", "w").write(yaml.dump(data, default_flow_style=True, width=60))
+open(f"{out}/canonical.yaml", "w").write(yaml.dump(data, canonical=True))
+open(f"{out}/double-quoted.yaml", "w").write(yaml.safe_dump({k: str(v) for k, v in data.items()}, default_style='"'))
+open(f"{out}/single-quoted.yaml", "w").write(yaml.safe_dump({k: str(v) for k, v in data.items()}, default_style="'"))
+open(f"{out}/literal.yaml", "w").write(yaml.safe_dump({"a": "one\ntwo\n", "b": "three\n  indented\n"}, default_style="|"))
+open(f"{out}/documents.yaml", "w").write(yaml.dump_all([data["list"], shared, "a scalar", None], explicit_start=True,
+                                                     explicit_end=True, version=(1, 1), tags={"!e!": "tag:example.com,2000:"}))
+open(f"{out}/python-tags.yaml", "w").write(yaml.dump({"tuple": (1, 2), "complex": 1 + 2j, "range": [range(3)][0:0]}))
+rt = YAML()
+rt.version = (1, 2)
+rt.explicit_start = True
+doc = rt.load("# settings\nname: ruamel  # inline comment\nitems:\n- 1\n- 2\nnested: {a: 1, b: [x, y]}\n")
+doc["literal"] = LiteralScalarString("first\nsecond\n")
+doc["folded"] = FoldedScalarString("a long folded line that goes on\n")
+stream = io.StringIO(); rt.dump(doc, stream)
+open(f"{out}/ruamel.yaml", "w").write(stream.getvalue())
+PYTHON
+
+# iCalendar, by icalendar (events, to-dos, journals, free/busy, alarms, a time zone from the system's data, recurrence
+# rules of every frequency with their BY parts, exceptions and extra dates) and by ics-py
+python3 - "$OUT/ics" <<'PYTHON'
+import datetime, sys, zoneinfo
+import ics
+from icalendar import Alarm, Calendar, Event, FreeBusy, Journal, Timezone, Todo, vRecur
+out = sys.argv[1]
+berlin = zoneinfo.ZoneInfo("Europe/Berlin")
+cal = Calendar(); cal.add("prodid", "-//Fanbase//seeds//EN"); cal.add("version", "2.0")
+cal.add_component(Timezone.from_tzinfo(berlin, first_date=datetime.date(2020, 1, 1), last_date=datetime.date(2026, 1, 1)))
+rules = [{"freq": "daily", "count": 10}, {"freq": "weekly", "interval": 2, "byday": ["mo", "we", "fr"], "until": datetime.datetime(2025, 12, 31, tzinfo=datetime.timezone.utc)},
+         {"freq": "monthly", "byday": ["-1fr"], "count": 12}, {"freq": "monthly", "bymonthday": [1, 15, -1]},
+         {"freq": "yearly", "bymonth": [2], "bymonthday": [29], "count": 3}, {"freq": "yearly", "byweekno": [1, 20], "byday": ["mo"], "wkst": "su"},
+         {"freq": "monthly", "byday": ["mo", "tu", "we", "th", "fr"], "bysetpos": [-1], "count": 6},
+         {"freq": "yearly", "byyearday": [1, 100, -1]}, {"freq": "hourly", "interval": 6, "byhour": [0, 12], "count": 8},
+         {"freq": "minutely", "interval": 90, "count": 5}, {"freq": "secondly", "bysecond": [0, 30], "count": 4}]
+for i, rule in enumerate(rules):
+    e = Event(); e.add("uid", f"rule-{i}@fanbase"); e.add("summary", f"Rule {i}")
+    e.add("dtstamp", datetime.datetime(2024, 1, 1, tzinfo=datetime.timezone.utc))
+    e.add("dtstart", datetime.datetime(2024, 1, 1 + i, 9, 30, tzinfo=berlin)); e.add("duration", datetime.timedelta(hours=1, minutes=15))
+    e.add("rrule", vRecur(rule))
+    if i == 0:
+        e.add("exdate", [datetime.datetime(2024, 1, 3, 9, 30, tzinfo=berlin)])
+        e.add("rdate", [datetime.datetime(2024, 2, 1, 9, 30, tzinfo=berlin)])
+        a = Alarm(); a.add("action", "DISPLAY"); a.add("description", "Reminder"); a.add("trigger", datetime.timedelta(minutes=-15)); e.add_component(a)
+    cal.add_component(e)
+t = Todo(); t.add("uid", "todo@fanbase"); t.add("summary", "A to-do"); t.add("dtstamp", datetime.datetime(2024, 1, 1, tzinfo=datetime.timezone.utc))
+t.add("due", datetime.date(2024, 3, 1)); t.add("priority", 1); t.add("status", "NEEDS-ACTION"); t.add("categories", ["work", "fuzzing"]); cal.add_component(t)
+j = Journal(); j.add("uid", "journal@fanbase"); j.add("dtstamp", datetime.datetime(2024, 1, 1, tzinfo=datetime.timezone.utc))
+j.add("description", "A journal entry, long enough to be folded over more than one line by the writer, with commas, semicolons; and a backslash \\ too.")
+cal.add_component(j)
+f = FreeBusy(); f.add("uid", "busy@fanbase"); f.add("dtstamp", datetime.datetime(2024, 1, 1, tzinfo=datetime.timezone.utc))
+f.add("freebusy", (datetime.datetime(2024, 1, 1, 8, tzinfo=datetime.timezone.utc), datetime.datetime(2024, 1, 1, 9, tzinfo=datetime.timezone.utc))); cal.add_component(f)
+open(f"{out}/icalendar.ics", "wb").write(cal.to_ical())
+c = ics.Calendar()
+for i in range(3):
+    c.events.add(ics.Event(name=f"Event {i}", begin=datetime.datetime(2024, 5, 1 + i, 10, tzinfo=datetime.timezone.utc),
+                           duration=datetime.timedelta(minutes=30 * (i + 1)), location="Saarbrücken", description="ics-py"))
+open(f"{out}/ics-py.ics", "w").write(c.serialize())
+PYTHON
+
+# NIfTI, by nibabel: NIfTI-1 and NIfTI-2 images of 2 to 5 dimensions and of each data type, with scaling, qform and
+# sform, extensions, and big-endian
+python3 - "$OUT/nii" <<'PYTHON'
+import sys
+import numpy as np
+import nibabel as nib
+out = sys.argv[1]
+rng = np.random.default_rng(1)
+affine = np.array([[-2.0, 0, 0, 90], [0, 2.0, 0, -126], [0, 0, 2.0, -72], [0, 0, 0, 1]])
+images = {"uint8-3d": rng.integers(0, 255, (8, 8, 4), dtype=np.uint8), "int16-4d": rng.integers(-500, 500, (6, 6, 3, 2), dtype=np.int16),
+          "float32-2d": rng.standard_normal((16, 12)).astype(np.float32), "float64-5d": rng.standard_normal((3, 3, 2, 2, 2)),
+          "int32": rng.integers(-2**30, 2**30, (5, 5, 5), dtype=np.int32), "uint16": rng.integers(0, 65535, (7, 9), dtype=np.uint16),
+          "int8": rng.integers(-128, 127, (4, 4, 4), dtype=np.int8), "int64": rng.integers(-2**40, 2**40, (3, 3, 3), dtype=np.int64),
+          "complex64": (rng.standard_normal((4, 4)) + 1j * rng.standard_normal((4, 4))).astype(np.complex64)}
+for name, data in images.items():
+    nib.save(nib.Nifti1Image(data, affine, dtype=data.dtype), f"{out}/{name}.nii")
+rgb = np.zeros((6, 5, 2), dtype=[("R", "u1"), ("G", "u1"), ("B", "u1")]); rgb["R"] = 200; rgb["B"] = 30
+nib.save(nib.Nifti1Image(rgb, affine), f"{out}/rgb.nii")
+scaled = nib.Nifti1Image(images["int16-4d"], affine); scaled.header.set_slope_inter(0.25, -10); scaled.header.set_xyzt_units("mm", "sec")
+scaled.header["descrip"] = b"scaled, with units"; scaled.set_qform(affine, code=1); scaled.set_sform(affine, code=2)
+nib.save(scaled, f"{out}/scaled.nii")
+ext = nib.Nifti1Image(images["uint8-3d"], affine)
+ext.header.extensions.append(nib.nifti1.Nifti1Extension("comment", b"a comment, in an extension"))
+ext.header.extensions.append(nib.nifti1.Nifti1Extension(4, b"<AFNI_attributes/>"))
+nib.save(ext, f"{out}/extensions.nii")
+nib.save(nib.Nifti2Image(images["float32-2d"], affine), f"{out}/nifti2-float32.nii")
+nib.save(nib.Nifti2Image(images["int16-4d"], affine), f"{out}/nifti2-int16.nii")
+big = nib.Nifti1Image(images["int32"].astype(">i4"), affine, header=nib.Nifti1Header(endianness=">"))
+nib.save(big, f"{out}/big-endian.nii")
+PYTHON
+
+# ASN.1 DER, by OpenSSL: values of every type from its own generator (asn1parse -genconf), keys, a self-signed
+# certificate with extensions, a certificate request, EC parameters, and a signed CMS message
+cat > values.cnf <<'CNF'
+asn1 = SEQUENCE:top
+[top]
+boolean = BOOLEAN:TRUE
+false = BOOLEAN:FALSE
+null = NULL
+small = INTEGER:5
+negative = INTEGER:-129
+big = INTEGER:0x0123456789ABCDEF0123456789ABCDEF
+enumerated = ENUMERATED:3
+oid = OID:1.2.840.113549.1.1.11
+named = OID:commonName
+utc = UTCTIME:991231235959Z
+generalized = GENTIME:20251231235959Z
+utf8 = UTF8:Ünïcödé ✓
+printable = PRINTABLESTRING:Hello World
+ia5 = IA5STRING:user@example.com
+t61 = T61STRING:teletex
+bmp = BMPSTRING:bmp text
+universal = UNIVERSALSTRING:universal
+visible = VISIBLESTRING:visible
+numeric = NUMERICSTRING:12345 678
+bits = FORMAT:HEX,BITSTRING:F0F0A5
+bitlist = BITWRAP,SEQUENCE:inner
+octets = FORMAT:HEX,OCTETSTRING:DEADBEEF
+wrapped = OCTWRAP,SEQUENCE:inner
+explicit = EXPLICIT:0,INTEGER:7
+implicit = IMPLICIT:1,UTF8:implicit
+application = EXPLICIT:3A,SEQUENCE:inner
+bigtag = IMPLICIT:1000C,OCTETSTRING:x
+set = SET:inner
+[inner]
+a = INTEGER:1
+b = PRINTABLESTRING:inner
+c = SEQUENCE:empty
+[empty]
+CNF
+openssl asn1parse -genconf values.cnf -out "$OUT/der/genconf-values.der" > /dev/null
+openssl genpkey -quiet -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -outform DER -out "$OUT/der/ec-key.der"
+openssl genpkey -quiet -algorithm RSA -pkeyopt rsa_keygen_bits:1024 -outform DER -out "$OUT/der/rsa-key.der"
+openssl genpkey -quiet -algorithm ED25519 -outform DER -out "$OUT/der/ed25519-key.der"
+openssl pkey -inform DER -in "$OUT/der/rsa-key.der" -pubout -outform DER -out "$OUT/der/rsa-public.der"
+openssl req -x509 -new -key "$OUT/der/ec-key.der" -keyform DER -subj "/C=DE/O=Fanbase/CN=seed.example" -days 365 \
+    -addext "subjectAltName=DNS:seed.example,IP:192.0.2.1,email:a@seed.example" -addext "keyUsage=critical,digitalSignature" \
+    -addext "extendedKeyUsage=serverAuth" -addext "certificatePolicies=1.2.3.4" -outform DER -out "$OUT/der/certificate.der"
+openssl req -new -key "$OUT/der/rsa-key.der" -keyform DER -subj "/CN=request/O=Fanbase/OU=Ünit" -utf8 -outform DER -out "$OUT/der/request.der"
+openssl ecparam -name secp384r1 -outform DER -out "$OUT/der/ec-parameters.der"
+openssl ecparam -name prime256v1 -param_enc explicit -outform DER -out "$OUT/der/ec-explicit.der"
+echo "a message" > message.txt
+openssl cms -sign -in message.txt -signer "$OUT/der/certificate.der" -inkey "$OUT/der/ec-key.der" -keyform DER -outform DER \
+    -nodetach -out "$OUT/der/cms-signed.der"
+rm -f values.cnf message.txt
+
+# DNS messages, by dnspython (queries with EDNS, and answers with records of many types, compressed names, and EDNS
+# options) and by dnslib
+python3 - "$OUT/dns" <<'PYTHON'
+import sys
+import dns.edns, dns.flags, dns.message, dns.name, dns.rdata, dns.rdataclass, dns.rdatatype, dns.rrset
+import dnslib
+out = sys.argv[1]
+q = dns.message.make_query("www.example.com.", "A")
+open(f"{out}/query.dns", "wb").write(q.to_wire())
+q2 = dns.message.make_query("example.org.", "AAAA", use_edns=0, want_dnssec=True, payload=4096,
+                            options=[dns.edns.ECSOption("192.0.2.0", 24), dns.edns.GenericOption(10, b"\x01\x02\x03\x04\x05\x06\x07\x08")])
+open(f"{out}/query-edns.dns", "wb").write(q2.to_wire())
+records = {
+    "A": ["192.0.2.1", "198.51.100.7"], "AAAA": ["2001:db8::1"], "NS": ["ns1.example.com.", "ns2.example.com."],
+    "CNAME": ["alias.example.com."], "MX": ["10 mail.example.com.", "20 mail2.example.com."],
+    "TXT": ['"v=spf1 -all"', '"two" "strings" ""'], "SOA": ["ns1.example.com. hostmaster.example.com. 2024010101 7200 3600 1209600 300"],
+    "PTR": ["host.example.com."], "SRV": ["10 60 5060 sip.example.com."], "CAA": ['0 issue "letsencrypt.org"'],
+    "NAPTR": ['100 10 "U" "E2U+sip" "!^.*$!sip:info@example.com!" .'], "HINFO": ['"ARM" "Linux"'],
+    "SSHFP": ["1 1 dd465c09cfa51fb45020cc83316fff21b9ec74ac"],
+    "TLSA": ["3 1 1 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"],
+    "DS": ["60485 5 1 2bb183af5f22588179a53b0a98631fad1a292118"],
+    "DNSKEY": ["257 3 13 mdsswUyr3DPW132mOi8V9xESWE8jTo0dxCjjnopKl+GqJxpVXckHAeF+KkxLbxILfDLUT0rAK9iUzy1L53eKGQ=="],
+    "RRSIG": ["A 13 3 3600 20240201000000 20240101000000 12345 example.com. dGVzdHNpZ25hdHVyZQ=="],
+    "NSEC": ["next.example.com. A MX RRSIG NSEC TYPE1234"], "NSEC3": ["1 1 12 aabbccdd 2vptu5timamqttgl4luu9kg21e0aor3s A RRSIG"],
+    "URI": ['10 1 "https://example.com/"'], "SVCB": ['1 svc.example.com. alpn="h2,h3" port=8443'],
+    "HTTPS": ['1 . alpn="h3" ipv4hint=192.0.2.1 ipv6hint=2001:db8::1'], "LOC": ["52 14 05.000 N 13 11 22.000 E 34.00m 1m 10000m 10m"],
+    "OPENPGPKEY": ["dGVzdA=="], "CERT": ["1 0 0 dGVzdA=="], "SPF": ['"v=spf1 -all"'], "TYPE65000": [r"\# 4 deadbeef"],
+}
+response = dns.message.make_response(dns.message.make_query("example.com.", "ANY"))
+response.flags |= dns.flags.AA
+for rtype, texts in records.items():
+    rrset = dns.rrset.from_text_list("example.com." if rtype not in ("PTR",) else "1.2.0.192.in-addr.arpa.", 3600, "IN", rtype, texts)
+    response.answer.append(rrset)
+response.authority.append(dns.rrset.from_text("example.com.", 3600, "IN", "NS", "ns1.example.com."))
+response.additional.append(dns.rrset.from_text("ns1.example.com.", 3600, "IN", "A", "192.0.2.53"))
+response.use_edns(0, 0, 1232, options=[dns.edns.GenericOption(dns.edns.COOKIE, bytes(range(24)))])
+open(f"{out}/answer-many-types.dns", "wb").write(response.to_wire())
+nx = dns.message.make_response(dns.message.make_query("missing.example.com.", "A")); nx.set_rcode(3)
+nx.authority.append(dns.rrset.from_text("example.com.", 300, "IN", "SOA", records["SOA"][0]))
+open(f"{out}/nxdomain.dns", "wb").write(nx.to_wire())
+chaos = dns.message.make_query("version.bind.", "TXT", "CH")
+open(f"{out}/chaos.dns", "wb").write(chaos.to_wire())
+reply = dnslib.DNSRecord.question("example.net", "MX").reply()
+for rr in dnslib.RR.fromZone("example.net. 60 IN MX 5 mx.example.net.\nmx.example.net. 60 IN A 203.0.113.5\nexample.net. 60 IN TXT \"dnslib\""):
+    reply.add_answer(rr)
+open(f"{out}/dnslib-reply.dns", "wb").write(reply.pack())
+open(f"{out}/dnslib-query.dns", "wb").write(dnslib.DNSRecord.question("_sip._udp.example.net", "SRV").pack())
+PYTHON
 
 cp /opt/cov/seed-sources/svg/*.svg "$OUT/svg/"
 rm -f base.png base.jpg gray.jpg gray.png alpha.png sixteen.png tones.wav sparse.bin lib.c && rm -r tree

@@ -1,0 +1,13 @@
+title: libical's parser, built to be measured
+formats: [ics]
+run: ["/opt/cov/bin/ical-harness", "{file}"]   # every value parsed (an X-LIC-ERROR rejects the file), and the recurrence rules expanded
+needs:
+  commands: [ical-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "libical"]
+classify:
+  - match: "(?i)out of memory"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "libical"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "libical"]
+  seeds: ["/opt/cov/seeds/ics/*"]

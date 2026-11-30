@@ -1,0 +1,13 @@
+title: nifti_clib's reader, built to be measured
+formats: [nii]
+run: ["/opt/cov/bin/nifti-harness", "{file}"]   # the header, the extensions and the voxels; NIfTI-1 and NIfTI-2
+needs:
+  commands: [nifti-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "nifti_clib"]
+classify:
+  - match: "(?i)out of memory|failed to alloc"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "nifti_clib"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "nifti_clib"]
+  seeds: ["/opt/cov/seeds/nii/*"]

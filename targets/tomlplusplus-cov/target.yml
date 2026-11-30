@@ -1,0 +1,13 @@
+title: toml++'s parser, built to be measured
+formats: [toml]
+run: ["/opt/cov/bin/toml-harness", "{file}"]
+needs:
+  commands: [toml-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "tomlplusplus"]
+classify:
+  - match: "(?i)out of memory|cannot allocate|too deep|nested"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "tomlplusplus"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "tomlplusplus"]
+  seeds: ["/opt/cov/seeds/toml/*"]

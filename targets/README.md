@@ -117,6 +117,14 @@ not ready anywhere else.
 | `freetype-woff2-cov` | woff2 | FreeType 2.15.0, its WOFF2 reader, with the TrueType and CFF drivers and the sfnt module |
 | `freetype-pcf-cov` | pcf | FreeType 2.15.0, its PCF driver |
 | `ots-ttf-cov`, `ots-otf-cov`, `ots-woff-cov`, `ots-woff2-cov` | ttf, otf, woff, woff2 | OTS 9.3.0, all of its own code, each with the real files of its format |
+| `qpdf-cov` | pdf | qpdf 12.2.0, libqpdf's reading code (what `qpdf --check` runs) |
+| `msgpack-c-cov` | msgpack | msgpack-c 6.1.0, its unpacker |
+| `tomlplusplus-cov` | toml | toml++ 3.4.0, its parser |
+| `libyaml-cov` | yaml | libyaml 0.2.5, its parser and loader |
+| `libical-cov` | ics | libical 3.0.20, its parser, its values and its recurrence rules |
+| `nifti-clib-cov` | nii | nifti_clib 3.0.1, its NIfTI-2 reader, which reads NIfTI-1 too |
+| `openssl-asn1-cov` | der | OpenSSL 3.5.9, its ASN.1 parser (what `openssl asn1parse` runs) |
+| `c-ares-cov` | dns | c-ares 1.34.5, its DNS message parser |
 
 On Debian or Ubuntu: `apt install imagemagick ffmpeg libjpeg-turbo-progs libtiff-tools webp giflib-tools pngcheck librsvg2-bin libjxl-tools
 flac mpg123 faad vorbis-tools libarchive-tools 7zip 7zip-rar unzip cpio cabextract unrar arj unar libxml2-utils expat libxerces-c-samples jq

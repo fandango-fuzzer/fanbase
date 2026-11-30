@@ -76,4 +76,15 @@ harness lz4 lz4.c "-I$SRC/lz4/lib" "$SRC/lz4/lib/liblz4.a"
 harness zstd zstd.c "-I$SRC/zstd/lib" "$SRC/zstd/lib/libzstd.a" -lpthread
 harness snappy snappy.c "-I$PREFIX/snappy/include" "$PREFIX/snappy/lib/libsnappy.a" -lstdc++ -lm
 
+# PDF with libqpdf (the way `qpdf --check` reads a file), MessagePack with msgpack-c, TOML with toml++, YAML with
+# libyaml, iCalendar with libical, NIfTI with nifti_clib, ASN.1 DER with OpenSSL, DNS messages with c-ares
+harness pdf pdf.cc "-std=c++20 -I$SRC/qpdf/include" "$BUILD/qpdf/libqpdf/libqpdf.a" -ljpeg -lz -lstdc++ -lm
+harness msgpack msgpack.c "-I$PREFIX/msgpack-c/include" "$PREFIX/msgpack-c/lib/libmsgpack-c.a"
+harness toml toml.cc "-std=c++17 -I$SRC/tomlplusplus/include" "$BUILD/tomlplusplus/libtomlplusplus.a" -lstdc++ -lm
+harness yaml yaml.c "-I$PREFIX/libyaml/include" "$PREFIX/libyaml/lib/libyaml.a"
+harness ical ical.c "-I$PREFIX/libical/include" "$PREFIX/libical/lib/libical.a" -lpthread -lm
+harness nifti nifti.c "-I$PREFIX/nifti_clib/include/nifti" "$PREFIX/nifti_clib/lib/libnifti2.a" "$PREFIX/nifti_clib/lib/libznz.a" -lz -lm
+harness der der.c "-I$BUILD/openssl/include -I$SRC/openssl/include" "$BUILD/openssl/libcrypto.a" -lpthread
+harness dns dns.c "-I$PREFIX/c-ares/include" "$PREFIX/c-ares/lib/libcares.a"
+
 echo "built:"; ls "$BIN"
