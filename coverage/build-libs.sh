@@ -1,7 +1,8 @@
 #!/bin/sh
 # Builds the libraries the registry's formats are read by, from pinned sources, so that every line they run is
 # counted (gcc --coverage, no optimisation), and one small program for each that reads a file with it.
-# A source is pinned by the commit of its tag, or by the hash of its archive: what is built is what was read.
+# A source is pinned by the commit of its tag, or by the hash of its archive: what is built is what was read. A clone
+# or a download that fails is tried again, and an archive may come from a second place: the hash says it is the same.
 set -eu
 
 SRC=/opt/cov/src BUILD=/opt/cov/build PREFIX=/opt/cov/prefix
@@ -9,8 +10,26 @@ CFLAGS_COV="--coverage -O0 -g"
 mkdir -p "$SRC" "$BUILD" "$PREFIX"
 
 pin_git() { # name url tag commit
-    git clone --quiet --depth 1 --branch "$3" "$2" "$SRC/$1"
+    for try in 1 2 3; do
+        git clone --quiet --depth 1 --branch "$3" "$2" "$SRC/$1" && break
+        rm -rf "${SRC:?}/$1"
+        [ "$try" = 3 ] && { echo "$1: could not clone $2" >&2; exit 1; }
+        sleep 30
+    done
     [ "$(git -C "$SRC/$1" rev-parse HEAD)" = "$4" ] || { echo "$1 $3 is not the commit $4" >&2; exit 1; }
+}
+
+fetch() { # file sha256 url...: the file from the first url that gives it whole (each one tried a few times)
+    file=$1; sum=$2; shift 2
+    for url in "$@"; do
+        if curl -fsSL --retry 3 --retry-all-errors --retry-delay 10 --connect-timeout 30 "$url" -o "$file" \
+            && echo "$sum  $file" | sha256sum -c - > /dev/null 2>&1; then
+            return 0
+        fi
+        echo "$file: not from $url" >&2
+    done
+    echo "$file: no source gave it" >&2
+    exit 1
 }
 
 cmake_build() { # name [options...]
@@ -31,9 +50,10 @@ cmake_build libpng -DPNG_SHARED=OFF -DPNG_STATIC=ON -DPNG_TESTS=OFF -DPNG_TOOLS=
 pin_git libjpeg-turbo https://github.com/libjpeg-turbo/libjpeg-turbo 3.2.0 c85e6b905bf237038faa936dab160ebfc5da0344
 cmake_build libjpeg-turbo -DENABLE_SHARED=0 -DENABLE_STATIC=1 -DWITH_SIMD=0 -DWITH_TURBOJPEG=0 -DWITH_JAVA=0
 
-# --- giflib 5.2.2 (a tarball: its git has no release tags)
-curl -fsSL "https://sourceforge.net/projects/giflib/files/giflib-5.2.2.tar.gz/download" -o /tmp/giflib.tar.gz
-echo "be7ffbd057cadebe2aa144542fd90c6838c6a083b5e8a9048b8ee3b66b29d5fb  /tmp/giflib.tar.gz" | sha256sum -c -
+# --- giflib 5.2.2 (a tarball: its git has no release tags), from SourceForge or, the same file, from Debian's archive
+fetch /tmp/giflib.tar.gz be7ffbd057cadebe2aa144542fd90c6838c6a083b5e8a9048b8ee3b66b29d5fb \
+    "https://sourceforge.net/projects/giflib/files/giflib-5.2.2.tar.gz/download" \
+    "https://deb.debian.org/debian/pool/main/g/giflib/giflib_5.2.2.orig.tar.gz"
 mkdir -p "$SRC/giflib" && tar -xzf /tmp/giflib.tar.gz -C "$SRC/giflib" --strip-components=1 && rm /tmp/giflib.tar.gz
 make -C "$SRC/giflib" CFLAGS="$CFLAGS_COV -fPIC -std=gnu99" libgif.a > "$BUILD/giflib.build.log" 2>&1 || { tail -30 "$BUILD/giflib.build.log" >&2; exit 1; }
 
@@ -50,15 +70,15 @@ cmake_build libwebp -DWEBP_ENABLE_SIMD=OFF -DWEBP_BUILD_ANIM_UTILS=OFF -DWEBP_BU
 
 # --- stb_image (one header, at a pinned commit; BMP only, so that what is counted is BMP's code)
 mkdir -p "$SRC/stb" "$BUILD/stb-bmp"
-curl -fsSL "https://raw.githubusercontent.com/nothings/stb/2c980bb59875b0d32144a71867fbdebb2f77cd20/stb_image.h" -o "$SRC/stb/stb_image.h"
-echo "594c2fe35d49488b4382dbfaec8f98366defca819d916ac95becf3e75f4200b3  $SRC/stb/stb_image.h" | sha256sum -c -
+fetch "$SRC/stb/stb_image.h" 594c2fe35d49488b4382dbfaec8f98366defca819d916ac95becf3e75f4200b3 \
+    "https://raw.githubusercontent.com/nothings/stb/2c980bb59875b0d32144a71867fbdebb2f77cd20/stb_image.h"
 # and compiled again for TGA, PSD and Radiance HDR, one format each
 mkdir -p "$BUILD/stb-tga" "$BUILD/stb-psd" "$BUILD/stb-hdr"
 
 # --- qoi.h, the reference QOI decoder (one header, at a pinned commit; the program is the library, as with stb_image)
 mkdir -p "$SRC/qoi" "$BUILD/qoi"
-curl -fsSL "https://raw.githubusercontent.com/phoboslab/qoi/ffb2d2cb74a1de60819b21b939f7209aa53e91c1/qoi.h" -o "$SRC/qoi/qoi.h"
-echo "7de6fca1a285b1c20d38f2723dec8b774eb9f144edb9710800a95feeea09375a  $SRC/qoi/qoi.h" | sha256sum -c -
+fetch "$SRC/qoi/qoi.h" 7de6fca1a285b1c20d38f2723dec8b774eb9f144edb9710800a95feeea09375a \
+    "https://raw.githubusercontent.com/phoboslab/qoi/ffb2d2cb74a1de60819b21b939f7209aa53e91c1/qoi.h"
 
 # --- libheif 1.23.6 (HEVC is decoded by the system's libde265, and the real files are made with kvazaar: codecs the
 # library calls into are not counted; the tools are built to make those files)
@@ -122,8 +142,8 @@ make -C "$BUILD/ffmpeg-image" install > /dev/null
 
 # --- NanoSVG (one header, at a pinned commit; the program is the library, as with stb_image)
 mkdir -p "$SRC/nanosvg" "$BUILD/nanosvg"
-curl -fsSL "https://raw.githubusercontent.com/memononen/nanosvg/239e102ec2c691f2902e20ace2ed36ee4a35cfe6/src/nanosvg.h" -o "$SRC/nanosvg/nanosvg.h"
-echo "e34fd5d084be106cea972d19ce5d27fd96d17ba89f8d06bdceee058420c8b2b0  $SRC/nanosvg/nanosvg.h" | sha256sum -c -
+fetch "$SRC/nanosvg/nanosvg.h" e34fd5d084be106cea972d19ce5d27fd96d17ba89f8d06bdceee058420c8b2b0 \
+    "https://raw.githubusercontent.com/memononen/nanosvg/239e102ec2c691f2902e20ace2ed36ee4a35cfe6/src/nanosvg.h"
 
 # --- libarchive 3.8.10, for the archive formats (its tag is an annotated one: this is its commit); the decompressors it
 # calls into (zlib, bzip2, liblzma, zstd) are the system's, and only its readers are counted
@@ -194,9 +214,10 @@ pin_git xz https://github.com/tukaani-project/xz v5.8.4 d3e650e63c110e830fd5391e
 cmake_build xz -DXZ_NLS=OFF -DXZ_TOOL_XZ=OFF -DXZ_TOOL_XZDEC=OFF -DXZ_TOOL_LZMADEC=OFF -DXZ_TOOL_LZMAINFO=OFF \
     -DXZ_TOOL_SCRIPTS=OFF -DXZ_DOC=OFF -DBUILD_TESTING=OFF
 
-# --- lzlib 1.16, for lzip (a tarball: lzip's projects have no public git)
-curl -fsSL "https://download.savannah.gnu.org/releases/lzip/lzlib/lzlib-1.16.tar.gz" -o /tmp/lzlib.tar.gz
-echo "203228de911780309dad6813e51541d7ea89469784f01cb661edba080ff1b038  /tmp/lzlib.tar.gz" | sha256sum -c -
+# --- lzlib 1.16, for lzip (a tarball: lzip's projects have no public git), from Savannah or its other download host
+fetch /tmp/lzlib.tar.gz 203228de911780309dad6813e51541d7ea89469784f01cb661edba080ff1b038 \
+    "https://download.savannah.gnu.org/releases/lzip/lzlib/lzlib-1.16.tar.gz" \
+    "https://download-mirror.savannah.gnu.org/releases/lzip/lzlib/lzlib-1.16.tar.gz"
 mkdir -p "$SRC/lzlib" && tar -xzf /tmp/lzlib.tar.gz -C "$SRC/lzlib" --strip-components=1 && rm /tmp/lzlib.tar.gz
 (cd "$SRC/lzlib" && ./configure CFLAGS="$CFLAGS_COV" > "$BUILD/lzlib.configure.log" 2>&1 && make liblz.a > "$BUILD/lzlib.build.log" 2>&1) \
     || { tail -30 "$BUILD/lzlib.build.log" >&2; exit 1; }
