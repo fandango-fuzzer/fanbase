@@ -1,0 +1,16 @@
+format: pdf
+kind: pdf-boundary
+description: 'Same as pdf, at the edges: RunLength, LZW, filter chains, the PNG predictor,
+  free objects and generations, hybrid files, several updates, nested page trees,
+  odd strings and names, UTF-8 text, images of 1 to 16 bits and masks, Type3 fonts,
+  forms'
+fanbase: 0.5.0
+fandango: '>=1.3'
+requires: []
+authors:
+- The Fandango Fuzzer Team
+license: Apache-2.0
+extends:
+- pdf
+decodes: always
+version: '1.0'

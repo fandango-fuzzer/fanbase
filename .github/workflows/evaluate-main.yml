@@ -69,9 +69,12 @@ jobs:
             libarchive-tools 7zip 7zip-rar unzip cpio cabextract unrar arj unar \
             libxml2-utils expat libxerces-c-samples jq yajl-tools \
             opentype-sanitizer woff2 woff-tools pcf2bdf \
-            lzip plzip lz4 zstd ncompress busybox
+            lzip plzip lz4 zstd ncompress busybox \
+            qpdf poppler-utils mupdf-tools nifti-bin openssl
 
-      - run: pip install fandango-fuzzer "fanbase>=0.5" Pillow pillow-heif soundfile cbor2 cbor-diag fonttools brotli isal lz4 zstandard python-snappy cramjam psd-tools
+      - run: |
+          pip install fandango-fuzzer "fanbase>=0.5" Pillow pillow-heif soundfile cbor2 cbor-diag fonttools brotli isal lz4 zstandard python-snappy cramjam psd-tools \
+          pypdf pikepdf msgpack msgspec tomlkit rtoml pyyaml ruamel.yaml icalendar ics nibabel pyasn1 asn1crypto dnspython dnslib
       # uvlparser pins an older ANTLR runtime than Fandango's: without its dependencies, Fandango keeps its own
       - run: pip install --no-deps uvlparser
 

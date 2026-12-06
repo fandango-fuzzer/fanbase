@@ -1,0 +1,9 @@
+# What is true of every spec of this format. A spec's own metadata.yml wins.
+title: DNS message
+mime: application/dns-message
+extensions:
+- dns
+reference: https://www.rfc-editor.org/rfc/rfc1035
+targets:
+- dnspython
+- dnslib

@@ -1,0 +1,13 @@
+title: libqpdf, built to be measured
+formats: [pdf]
+run: ["/opt/cov/bin/pdf-harness", "{file}"]   # what `qpdf --check` does, through the same code: a warning rejects the file
+needs:
+  commands: [pdf-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "qpdf"]
+classify:
+  - match: "(?i)out of memory|cannot allocate|too deep|nesting"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "qpdf"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "qpdf"]
+  seeds: ["/opt/cov/seeds/pdf/*"]

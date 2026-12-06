@@ -1,0 +1,10 @@
+# What is true of every spec of this format. A spec's own metadata.yml wins.
+title: iCalendar
+mime: text/calendar
+extensions:
+- ics
+- ifb
+reference: https://www.rfc-editor.org/rfc/rfc5545
+targets:
+- icalendar
+- ics-py

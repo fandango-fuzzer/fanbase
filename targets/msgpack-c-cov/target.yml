@@ -1,0 +1,13 @@
+title: msgpack-c's unpacker, built to be measured
+formats: [msgpack]
+run: ["/opt/cov/bin/msgpack-harness", "{file}"]   # the whole file one object
+needs:
+  commands: [msgpack-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "msgpack-c"]
+classify:
+  - match: "(?i)out of memory|too deep"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "msgpack-c"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "msgpack-c"]
+  seeds: ["/opt/cov/seeds/msgpack/*"]

@@ -1,0 +1,9 @@
+title: qpdf
+formats: [pdf]
+run: ["qpdf", "--check", "{file}"]   # qpdf --check FILE: the structure, every object and stream read (a warning rejects the file)
+needs:
+  commands: ["qpdf"]
+version: ["qpdf", "--version"]
+classify:
+  - match: "(?i)out of memory|cannot allocate|too deep|nesting"
+    as: resource-limit

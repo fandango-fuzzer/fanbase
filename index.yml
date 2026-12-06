@@ -535,6 +535,104 @@ specs:
   - libarchive
   - 7zip
   - cpio
+- format: der
+  kind: der
+  path: specs/der/der/der.fan
+  sha256: 567f19c01ee019d8bfd17d1489ab96b86a58c071f1714f5caebaae9501fd3a54
+  description: 'One ASN.1 value in DER: every universal type, nested in SEQUENCEs,
+    SETs and context and application tags, explicit and implicit'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: ASN.1 DER
+  mime: application/x-der
+  extensions:
+  - der
+  - ber
+  reference: https://www.itu.int/rec/T-REC-X.690
+  targets:
+  - openssl-asn1parse
+  - pyasn1
+  - asn1crypto
+- format: der
+  kind: der-boundary
+  path: specs/der/der-boundary/der-boundary.fan
+  sha256: 6d3ea36ac80edde7f249ca8082d08f5355906aadf043b027ec0fe071630145d2
+  description: 'Same as der, at the edges: BER (long and indefinite lengths, constructed
+    strings, unsorted SETs, times with offsets), tag numbers of several bytes, REAL,
+    long values, deep nesting'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - der
+  decodes: always
+  version: '1.0'
+  title: ASN.1 DER
+  mime: application/x-der
+  extensions:
+  - der
+  - ber
+  reference: https://www.itu.int/rec/T-REC-X.690
+  targets:
+  - openssl-asn1parse
+  - pyasn1
+  - asn1crypto
+- format: dns
+  kind: dns
+  path: specs/dns/dns/dns.fan
+  sha256: f6c4b9007c41daa316afe7c0de9147b699acc3739c0eb378938a99c535cddf45
+  description: 'DNS messages in wire format: header flags, one question, and records
+    of 16 types with name compression, and EDNS0 with options'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: DNS message
+  mime: application/dns-message
+  extensions:
+  - dns
+  reference: https://www.rfc-editor.org/rfc/rfc1035
+  targets:
+  - dnspython
+  - dnslib
+- format: dns
+  kind: dns-boundary
+  path: specs/dns/dns-boundary/dns-boundary.fan
+  sha256: e89ac463dd7061083bdac4811464781b3c1ca90ea029152af52a04ee55d16480
+  description: 'Same as dns, at the edges: unknown types, ANY, AXFR and IXFR, no question
+    or two, classes NONE and ANY, names of 255 bytes, labels of any byte, long TXT
+    strings, a compressed SRV target, the Z bit, TTL edges, EDNS version 1'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - dns
+  decodes: always
+  version: '1.0'
+  title: DNS message
+  mime: application/dns-message
+  extensions:
+  - dns
+  reference: https://www.rfc-editor.org/rfc/rfc1035
+  targets:
+  - dnspython
+  - dnslib
 - format: farbfeld
   kind: farbfeld
   path: specs/farbfeld/farbfeld/farbfeld.fan
@@ -947,6 +1045,56 @@ specs:
   - pillow
   - imagemagick
   - ffmpeg
+- format: ics
+  kind: ics
+  path: specs/ics/ics/ics.fan
+  sha256: 513581a50412a5f9955813f252e601f6998bb57e4ddf4b96ae7aa1b5d4cbfa76
+  description: 'iCalendar (RFC 5545 and 7986): events, to-dos, journals, free/busy
+    and time zones with every property, parameter and value type, alarms, recurrence
+    rules with every rule part'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: iCalendar
+  mime: text/calendar
+  extensions:
+  - ics
+  - ifb
+  reference: https://www.rfc-editor.org/rfc/rfc5545
+  targets:
+  - icalendar
+  - ics-py
+- format: ics
+  kind: ics-boundary
+  path: specs/ics/ics-boundary/ics-boundary.fan
+  sha256: 70de66a8d4e4372784a5acaf09fcf899e58ee7c5ee0751b9692b0cc50f1b06b9
+  description: 'Same as ics, at the edges: folded and long lines, UTF-8 text, IANA
+    properties, TZNAME in a language, X- components, lowercase names, rare recurrence
+    rules, typed X- properties, a leap second'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - ics
+  decodes: mostly
+  version: '1.0'
+  title: iCalendar
+  mime: text/calendar
+  extensions:
+  - ics
+  - ifb
+  reference: https://www.rfc-editor.org/rfc/rfc5545
+  targets:
+  - icalendar
+  - ics-py
 - format: jpeg
   kind: jpeg
   path: specs/jpeg/jpeg/jpeg.fan
@@ -1299,6 +1447,103 @@ specs:
   - ffmpeg
   - libsndfile
   - mpg123
+- format: msgpack
+  kind: msgpack
+  path: specs/msgpack/msgpack/msgpack.fan
+  sha256: e7587abbdd7231b6e5a1e50e9c35023a71b1c64b3e93048955ce33748a480e44
+  description: 'One MessagePack value of any type, nested in arrays and maps: every
+    integer, string, binary, array, map and extension form, floats of 32 and 64 bits,
+    timestamps'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: MessagePack
+  mime: application/msgpack
+  extensions:
+  - msgpack
+  - mpk
+  reference: https://github.com/msgpack/msgpack/blob/master/spec.md
+  targets:
+  - python-msgpack
+  - msgspec
+- format: msgpack
+  kind: msgpack-boundary
+  path: specs/msgpack/msgpack-boundary/msgpack-boundary.fan
+  sha256: 44c749e85e9c8faeea94f9ceb845d7f8d210eadf7c4a2a0e962a907e6e9e9a14
+  description: 'Same as msgpack, at the edges: values at the limits of their forms,
+    keys of every scalar type, reserved extension types, timestamps at the ends of
+    their range, nesting 50 to 250 deep'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - msgpack
+  decodes: always
+  version: '1.0'
+  title: MessagePack
+  mime: application/msgpack
+  extensions:
+  - msgpack
+  - mpk
+  reference: https://github.com/msgpack/msgpack/blob/master/spec.md
+  targets:
+  - python-msgpack
+  - msgspec
+- format: nii
+  kind: nii
+  path: specs/nii/nii/nii.fan
+  sha256: ffe8d92c840527a6297417c53d3185e1f2ff940389c437e32bb91a45b2755b14
+  description: NIfTI-1 images of 1 to 4 dimensions and the usual data types, little-endian,
+    with qform and sform, units, intent, slice information and comment extensions
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: NIfTI
+  mime: application/x-nifti
+  extensions:
+  - nii
+  reference: https://nifti.nimh.nih.gov/nifti-1/
+  targets:
+  - nibabel
+  - nifti-tool
+- format: nii
+  kind: nii-boundary
+  path: specs/nii/nii-boundary/nii-boundary.fan
+  sha256: fbfab70243db915b652fe82bc5af38a31bf1b6bd962ffe4afd8c1f675bfdb664
+  description: 'Same as nii, at the edges: big-endian, NIfTI-2, 5 to 7 dimensions,
+    complex voxels, NaN and infinite values and scaling, scaled RGB, other extension
+    codes, padded offsets'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - nii
+  decodes: always
+  version: '1.0'
+  title: NIfTI
+  mime: application/x-nifti
+  extensions:
+  - nii
+  reference: https://nifti.nimh.nih.gov/nifti-1/
+  targets:
+  - nibabel
+  - nifti-tool
 - format: ogg
   kind: ogg
   path: specs/ogg/ogg/ogg.fan
@@ -1422,6 +1667,62 @@ specs:
   - freetype
   - pcf2bdf
   - pillow-pcf
+- format: pdf
+  kind: pdf
+  path: specs/pdf/pdf/pdf.fan
+  sha256: c56d1d5fc0f2ac9e68cd7aa1eea65ac9a304033c39e1e5261c35b02acb3376b9
+  description: 'PDF documents of 1 to 4 pages: paths, text in the standard 14 fonts,
+    images, inline images, marked content, annotations, an outline; streams raw, Flate,
+    ASCIIHex or ASCII85; a cross-reference table, stream or object streams; an incremental
+    update'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: Portable Document Format
+  mime: application/pdf
+  extensions:
+  - pdf
+  reference: https://www.iso.org/standard/75839.html
+  targets:
+  - qpdf
+  - poppler
+  - mutool
+  - pypdf
+  - pikepdf
+- format: pdf
+  kind: pdf-boundary
+  path: specs/pdf/pdf-boundary/pdf-boundary.fan
+  sha256: befb7f07d33fdad7bc3621f398582fae4c0f0008450aec7068d5a0194376b279
+  description: 'Same as pdf, at the edges: RunLength, LZW, filter chains, the PNG
+    predictor, free objects and generations, hybrid files, several updates, nested
+    page trees, odd strings and names, UTF-8 text, images of 1 to 16 bits and masks,
+    Type3 fonts, forms'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - pdf
+  decodes: always
+  version: '1.0'
+  title: Portable Document Format
+  mime: application/pdf
+  extensions:
+  - pdf
+  reference: https://www.iso.org/standard/75839.html
+  targets:
+  - qpdf
+  - poppler
+  - mutool
+  - pypdf
+  - pikepdf
 - format: png
   kind: png
   path: specs/png/png/png.fan
@@ -2205,6 +2506,56 @@ specs:
   - imagemagick
   - ffmpeg
   - tiffinfo
+- format: toml
+  kind: toml
+  path: specs/toml/toml/toml.fan
+  sha256: 6681c3858e2e450ce54c284a09816d38ab8e53fc1e4227dd683700554c3ab2bc
+  description: 'TOML 1.0 documents: every key and string kind, integers in four bases,
+    floats, inf and nan, all date and time kinds, arrays and inline tables, tables
+    and arrays of tables, comments'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: TOML
+  mime: application/toml
+  extensions:
+  - toml
+  reference: https://toml.io/en/v1.0.0
+  targets:
+  - python-tomllib
+  - tomlkit
+  - rtoml
+- format: toml
+  kind: toml-boundary
+  path: specs/toml/toml-boundary/toml-boundary.fan
+  sha256: afd1c0ba9e9bbc14a969167fe432af541915b8d6e0aacf796fcc55c49289258a
+  description: 'Same as toml, at the edges: extreme numbers, strings with every escape
+    and quotes at their ends, odd keys and headers, a super-table after its sub-table,
+    deep nesting, leap days, CRLF'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - toml
+  decodes: always
+  version: '1.0'
+  title: TOML
+  mime: application/toml
+  extensions:
+  - toml
+  reference: https://toml.io/en/v1.0.0
+  targets:
+  - python-tomllib
+  - tomlkit
+  - rtoml
 - format: ttf
   kind: ttf
   path: specs/ttf/ttf/ttf.fan
@@ -2828,6 +3179,56 @@ specs:
   - xz
   - python-lzma
   - 7zip
+- format: yaml
+  kind: yaml
+  path: specs/yaml/yaml/yaml.fan
+  sha256: c16c4096128253df1d1f6da526cf038145c0650ed98de6c042880281818ebde8
+  description: 'YAML streams of one to three documents: block and flow collections,
+    every scalar style, the standard types and tags, anchors and aliases, comments,
+    directives and markers'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: YAML
+  mime: application/yaml
+  extensions:
+  - yaml
+  - yml
+  reference: https://yaml.org/spec/1.2.2/
+  targets:
+  - pyyaml
+  - ruamel-yaml
+- format: yaml
+  kind: yaml-boundary
+  path: specs/yaml/yaml-boundary/yaml-boundary.fan
+  sha256: 458ed712c30865549a12836aba837e211497471ab867d27fde07146ce34d1113
+  description: 'Same as yaml, at the edges: merge keys, sets, ordered maps and pairs,
+    verbatim and non-specific tags, explicit keys, deep nesting, scalars over lines,
+    indentation indicators, YAML 1.1 forms, a byte-order mark'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - yaml
+  decodes: always
+  version: '1.0'
+  title: YAML
+  mime: application/yaml
+  extensions:
+  - yaml
+  - yml
+  reference: https://yaml.org/spec/1.2.2/
+  targets:
+  - pyyaml
+  - ruamel-yaml
 - format: z
   kind: z
   path: specs/z/z/z.fan

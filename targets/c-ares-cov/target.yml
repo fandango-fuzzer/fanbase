@@ -1,0 +1,13 @@
+title: c-ares's DNS message parser, built to be measured
+formats: [dns]
+run: ["/opt/cov/bin/dns-harness", "{file}"]   # the message, and every field of every record read back
+needs:
+  commands: [dns-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "c-ares"]
+classify:
+  - match: "(?i)out of memory"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "c-ares"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "c-ares"]
+  seeds: ["/opt/cov/seeds/dns/*"]

@@ -1,0 +1,12 @@
+title: asn1crypto
+formats: [der]
+run: ["{python}", "{dir}/harness.py", "{file}"]
+needs:
+  python: [asn1crypto]
+  pip: [asn1crypto]
+version: ["{python}", "-c", "import asn1crypto; print(asn1crypto.__version__)"]
+classify:
+  - match: "(?i)^(MemoryError|RecursionError)|maximum recursion|too deep|nesting depth"
+    as: resource-limit
+  - match: "(?i)not supported|unsupported|not implemented"
+    as: unsupported
