@@ -1,0 +1,11 @@
+title: GStreamer (its demuxers and parsers)
+formats: [aiff, au, mkv, mp4, wv]
+run: ["{python}", "{dir}/harness.py", "{file}"]   # filesrc ! parsebin ! fakesink: the container read to its end, not the audio decoded
+needs:
+  commands: [gst-launch-1.0]
+version: ["gst-launch-1.0", "--version"]
+classify:
+  - match: "(?i)missing plug-?in|no suitable plugins|could not determine type|not supported"
+    as: unsupported
+  - match: "(?i)out of memory|could not allocate"
+    as: resource-limit

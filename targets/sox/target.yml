@@ -1,0 +1,11 @@
+title: SoX
+formats: [aiff, au, voc]
+run: ["{python}", "{dir}/harness.py", "{file}"]   # sox FILE -n: every sample read; a warning (a header the data does not match) rejects the file
+needs:
+  commands: [sox]
+version: ["sox", "--version"]
+classify:
+  - match: "(?i)no handler|unsupported|not supported|can't open input file.*format"
+    as: unsupported
+  - match: "(?i)out of memory|can't allocate"
+    as: resource-limit

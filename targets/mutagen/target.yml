@@ -1,0 +1,12 @@
+title: Mutagen
+formats: [aiff, mid, mp4, wv]
+run: ["{python}", "{dir}/harness.py", "{file}"]   # mutagen.File: the container, its tags, and what it says of the audio (length, rate, channels)
+needs:
+  python: [mutagen]
+  pip: [mutagen]
+version: ["{python}", "-c", "import mutagen; print(mutagen.version_string)"]
+classify:
+  - match: "(?i)not supported|unsupported|not a .* file|no appropriate stream"
+    as: unsupported
+  - match: "(?i)^(MemoryError|RecursionError)"
+    as: resource-limit
