@@ -45,6 +45,10 @@ it makes so that nothing is compiled on every run.
 | nifti_clib | 3.0.1 | commit `96b9954` of `v3.0.1` | `nifti2_io.c`, the NIfTI-2 library, which reads NIfTI-1 too, and `znzlib.c`, with the system's zlib; the program reads the header, the extensions and the voxels |
 | OpenSSL | 3.5.9 | commit `45e844f` of `openssl-3.5.9` | its ASN.1 parser (`asn1_parse.c`, `asn1_lib.c`), the template decoder it decodes integers, strings and objects with (`tasn_dec.c`, `tasn_utl.c`, `a_int.c`, `a_object.c`), and the names of objects (`obj_dat.c`); libcrypto is built in C, without assembly. The program does what `openssl asn1parse -inform DER` does |
 | c-ares | 1.34.5 | commit `d3a507e` of `v1.34.5` | its DNS records: the parser, the names (with compression), the records and their fields, and character strings (`src/lib/record/`, not the writer); the program reads back every field of every record |
+| FFmpeg | n9.0.2 | the same commit, built a fourth time | for AIFF, Sun AU, CAF, Creative Voice, WavPack, Matroska and MP4, from a build that has only their demuxers and the decoders of their sound (PCM, A-law and mu-law, IMA, G.726, G.722 and Creative ADPCM, ALAC, WavPack, Opus and FLAC), with the system's zlib; counted as seven libraries (`ffmpeg-aiff`, `-au`, `-caf`, `-voc`, `-wv`, `-mkv`, `-mp4`), each its demuxer and the decoders of its sound (Opus and FLAC are built so that the files are read, and not counted) |
+| libsndfile | 1.2.2 | commit `72f6af1` of `1.2.2` | for AIFF, Sun AU, CAF and Creative Voice, without its external codecs; one build, counted as four libraries (`libsndfile-aiff`, `-au`, `-caf`, `-voc`), each its reader and the codecs its format has (PCM, floats, A-law and mu-law, IMA ADPCM, G.72x, ALAC); the program reads every frame |
+| WavPack | 5.8.1 | commit `4827b98` of `5.8.1` | libwavpack's reading code (opening, unpacking, the entropy decoder, decorrelation, floats, DSD, tags), not the encoder; the program unpacks every block and checks its CRC, as `wvunpack -v` does |
+| midicsv | 1.1 | SHA-256 of the tarball | `midicsv.c` and `midio.c`, the program itself, which reads a Standard MIDI File into CSV and counts as it is |
 
 Everything is compiled with `gcc --coverage -O0` (`g++` for libheif, libjxl, 7-Zip, OTS, Snappy, qpdf and toml++). Each library has a small program (`harness/`) that reads a file the
 way an application does and exits 0 if the library took it, 1 if it said no, and a name in `libs.json` that says which
@@ -72,7 +76,7 @@ each of its forms; TOML by tomlkit and rtoml; YAML by PyYAML, in each of its sty
 icalendar (recurrence rules of every frequency, a time zone, to-dos, journals, alarms) and by ics.py; NIfTI by NiBabel
 (NIfTI-1 and NIfTI-2, each data type, scaling, extensions, big-endian); ASN.1 DER by OpenSSL (values of every type from
 its generator, keys, a certificate, a certificate request, EC parameters, a signed CMS message); and DNS messages by
-dnspython and dnslib (queries, and answers with records of many types and EDNS options).
+dnspython and dnslib (queries, and answers with records of many types and EDNS options). AIFF, Sun AU, CAF and Creative Voice are made from the same two tones by FFmpeg, SoX and libsndfile, in the sample formats and compressions each of them writes; WavPack by its own encoder, in each of its modes; Matroska and WebM by mkvmerge and FFmpeg (with chapters, tags, an attachment and compression); MP4 by FFmpeg (ALAC, PCM, floats, Opus, FLAC, and fragmented); and MIDI by csvmidi and mido.
 
 What this does not tell: it is *line* and *branch* coverage of the reading path, with the library compiled without
 optimisation and without SIMD; codecs a library calls into (zlib, the JPEG codec libtiff uses) are the system's and not

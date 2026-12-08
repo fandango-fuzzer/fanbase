@@ -1,0 +1,15 @@
+title: libsndfile's AU reader, built to be measured
+formats: [au]
+run: ["/opt/cov/bin/sndfile-harness", "{file}"]
+needs:
+  commands: [sndfile-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "libsndfile-au"]
+classify:
+  - match: "(?i)unsupported|unimplemented"
+    as: unsupported
+  - match: "(?i)memory"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "libsndfile-au"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "libsndfile-au"]
+  seeds: ["/opt/cov/seeds/au/*"]

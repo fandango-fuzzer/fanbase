@@ -146,6 +146,10 @@ not ready anywhere else.
 | `nifti-clib-cov` | nii | nifti_clib 3.0.1, its NIfTI-2 reader, which reads NIfTI-1 too |
 | `openssl-asn1-cov` | der | OpenSSL 3.5.9, its ASN.1 parser (what `openssl asn1parse` runs) |
 | `c-ares-cov` | dns | c-ares 1.34.5, its DNS message parser |
+| `ffmpeg-aiff-cov`, `ffmpeg-au-cov`, `ffmpeg-caf-cov`, `ffmpeg-voc-cov`, `ffmpeg-wv-cov`, `ffmpeg-mkv-cov`, `ffmpeg-mp4-cov` | aiff, au, caf, voc, wv, mkv, mp4 | FFmpeg n9.0.2, each its demuxer and the decoders of its sound |
+| `libsndfile-aiff-cov`, `libsndfile-au-cov`, `libsndfile-caf-cov`, `libsndfile-voc-cov` | aiff, au, caf, voc | libsndfile 1.2.2, each its reader and its codecs |
+| `wavpack-cov` | wv | WavPack 5.8.1, libwavpack's reading code |
+| `midicsv-cov` | mid | midicsv 1.1, the program itself |
 
 On Debian or Ubuntu: `apt install imagemagick ffmpeg libjpeg-turbo-progs libtiff-tools webp giflib-tools pngcheck librsvg2-bin libjxl-tools
 flac mpg123 faad vorbis-tools libarchive-tools 7zip 7zip-rar unzip cpio cabextract unrar arj unar libxml2-utils expat libxerces-c-samples jq

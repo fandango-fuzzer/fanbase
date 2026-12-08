@@ -1,0 +1,13 @@
+title: FFmpeg's WavPack demuxer and decoder, built to be measured
+formats: [wv]
+run: ["/opt/cov/bin/ffmpeg-media-harness", "{file}"]
+needs:
+  commands: [ffmpeg-media-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "ffmpeg-wv"]
+classify:
+  - match: "(?i)too large|exceeds|out of memory|memory limit"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "ffmpeg-wv"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "ffmpeg-wv"]
+  seeds: ["/opt/cov/seeds/wv/*"]

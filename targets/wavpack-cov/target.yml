@@ -1,0 +1,15 @@
+title: libwavpack's decoder, built to be measured
+formats: [wv]
+run: ["/opt/cov/bin/wavpack-harness", "{file}"]   # every block unpacked and its CRC checked, and the tags read
+needs:
+  commands: [wavpack-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "wavpack"]
+classify:
+  - match: "(?i)not compatible|unsupported"
+    as: unsupported
+  - match: "(?i)memory"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "wavpack"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "wavpack"]
+  seeds: ["/opt/cov/seeds/wv/*"]

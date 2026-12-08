@@ -87,4 +87,12 @@ harness nifti nifti.c "-I$PREFIX/nifti_clib/include/nifti" "$PREFIX/nifti_clib/l
 harness der der.c "-I$BUILD/openssl/include -I$SRC/openssl/include" "$BUILD/openssl/libcrypto.a" -lpthread
 harness dns dns.c "-I$PREFIX/c-ares/include" "$PREFIX/c-ares/lib/libcares.a"
 
+# AIFF, Sun AU, CAF, Creative Voice, WavPack, Matroska and MP4 with the fourth FFmpeg build (the program of the
+# second, its sound decoded); AIFF, AU, CAF and VOC with libsndfile; WavPack with libwavpack. midicsv is its own program
+harness ffmpeg-media ffmpeg-audio.c "-I$PREFIX/ffmpeg-media/include" "$PREFIX/ffmpeg-media/lib/libavformat.a" \
+    "$PREFIX/ffmpeg-media/lib/libavcodec.a" "$PREFIX/ffmpeg-media/lib/libswresample.a" "$PREFIX/ffmpeg-media/lib/libavutil.a" \
+    -lz -lm -lpthread
+harness sndfile sndfile.c "-I$PREFIX/libsndfile/include" "$PREFIX/libsndfile/lib/libsndfile.a" -lm
+harness wavpack wavpack.c "-I$PREFIX/wavpack/include" "$PREFIX/wavpack/lib/libwavpack.a" -lm
+
 echo "built:"; ls "$BIN"

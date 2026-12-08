@@ -1,6 +1,7 @@
 /* Reads a sound file with FFmpeg's libraries, as a player would: the format found by probing the file, then every frame
-   of its audio decoded. Built with the demuxers and decoders of WAV, FLAC, Ogg, MP3 and AAC only. Exit 0: it did.
-   1: FFmpeg said no. */
+   of its audio decoded. Built twice, each with only some demuxers and decoders (see build-libs.sh): those of WAV, FLAC,
+   Ogg, MP3 and AAC, and those of AIFF, Sun AU, CAF, Creative Voice, WavPack, Matroska and MP4. Exit 0: it did. 1: FFmpeg
+   said no. */
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <stdio.h>

@@ -1,0 +1,13 @@
+title: FFmpeg's Creative Voice demuxer and the decoders of its sound, built to be measured
+formats: [voc]
+run: ["/opt/cov/bin/ffmpeg-media-harness", "{file}"]
+needs:
+  commands: [ffmpeg-media-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "ffmpeg-voc"]
+classify:
+  - match: "(?i)too large|exceeds|out of memory|memory limit"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "ffmpeg-voc"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "ffmpeg-voc"]
+  seeds: ["/opt/cov/seeds/voc/*"]

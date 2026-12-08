@@ -1,0 +1,15 @@
+title: libsndfile's AIFF reader, built to be measured
+formats: [aiff]
+run: ["/opt/cov/bin/sndfile-harness", "{file}"]
+needs:
+  commands: [sndfile-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "libsndfile-aiff"]
+classify:
+  - match: "(?i)unsupported|unimplemented"
+    as: unsupported
+  - match: "(?i)memory"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "libsndfile-aiff"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "libsndfile-aiff"]
+  seeds: ["/opt/cov/seeds/aiff/*"]
