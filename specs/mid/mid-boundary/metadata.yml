@@ -1,0 +1,15 @@
+format: mid
+kind: mid-boundary
+description: 'Same as mid, at the edges: format 2, SMPTE divisions, system exclusive
+  in packets, unknown meta events, delta times up to 0x0FFFFFFF, long and UTF-8 text,
+  empty tracks, 5 to 16 tracks'
+fanbase: 0.5.0
+fandango: '>=1.3'
+requires: []
+authors:
+- The Fandango Fuzzer Team
+license: Apache-2.0
+extends:
+- mid
+decodes: always
+version: '1.0'

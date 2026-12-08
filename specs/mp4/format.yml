@@ -1,0 +1,11 @@
+# What is true of every spec of this format. A spec's own metadata.yml wins.
+title: MPEG-4 and the ISO base media file format
+mime: video/mp4
+extensions:
+- mp4
+- m4a
+reference: https://www.loc.gov/preservation/digital/formats/fdd/fdd000155.shtml
+targets:
+- ffmpeg
+- gstreamer
+- mutagen
