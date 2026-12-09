@@ -1,0 +1,14 @@
+# What is true of every spec of this format. A spec's own metadata.yml wins.
+title: Audio Interchange File Format
+mime: audio/aiff
+extensions:
+- aiff
+- aif
+- aifc
+reference: https://www.loc.gov/preservation/digital/formats/fdd/fdd000005.shtml
+targets:
+- ffmpeg
+- libsndfile
+- sox
+- gstreamer
+- mutagen

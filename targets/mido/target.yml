@@ -1,0 +1,12 @@
+title: Mido
+formats: [mid]
+run: ["{python}", "{dir}/harness.py", "{file}"]   # mido.MidiFile: every track and event read, and the file played through (its length)
+needs:
+  python: [mido]
+  pip: [mido]
+version: ["{python}", "-c", "import mido; print(mido.__version__)"]
+classify:
+  - match: "(?i)not supported|unsupported|not implemented"
+    as: unsupported
+  - match: "(?i)^(MemoryError|RecursionError)"
+    as: resource-limit

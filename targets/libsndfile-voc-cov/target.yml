@@ -1,0 +1,15 @@
+title: libsndfile's VOC reader, built to be measured
+formats: [voc]
+run: ["/opt/cov/bin/sndfile-harness", "{file}"]
+needs:
+  commands: [sndfile-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "libsndfile-voc"]
+classify:
+  - match: "(?i)unsupported|unimplemented"
+    as: unsupported
+  - match: "(?i)memory"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "libsndfile-voc"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "libsndfile-voc"]
+  seeds: ["/opt/cov/seeds/voc/*"]

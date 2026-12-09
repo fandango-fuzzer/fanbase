@@ -291,4 +291,38 @@ mkdir -p "$BUILD/openssl"
 pin_git c-ares https://github.com/c-ares/c-ares v1.34.5 d3a507e920e7af18a5efb7f9f1d8044ed4750013
 cmake_build c-ares -DCARES_STATIC=ON -DCARES_SHARED=OFF -DCARES_BUILD_TOOLS=OFF -DCARES_BUILD_TESTS=OFF -DCARES_THREADS=OFF
 
+# --- the same FFmpeg a fourth time, with the demuxers of AIFF, Sun AU, CAF, Creative Voice, WavPack, Matroska and MP4
+# (mov) and the decoders of their sound (PCM, A-law and mu-law, IMA, G.726, G.722 and Creative ADPCM, ALAC, WavPack, Opus
+# and FLAC), with the system's zlib for Matroska's compressed tracks, in a build of its own
+mkdir -p "$BUILD/ffmpeg-media"
+(cd "$BUILD/ffmpeg-media" && "$SRC/ffmpeg/configure" --prefix="$PREFIX/ffmpeg-media" --cc=gcc \
+    --disable-everything --disable-autodetect --disable-programs --disable-doc --disable-network \
+    --disable-avdevice --disable-avfilter --disable-swscale \
+    --disable-asm --disable-stripping --disable-debug --optflags=-O0 --extra-cflags="$CFLAGS_COV" --extra-ldflags=--coverage \
+    --disable-shared --enable-static --enable-pic --enable-protocol=file --enable-zlib \
+    --enable-demuxer=aiff,au,caf,voc,wv,matroska,mov --enable-parser=opus,flac \
+    --enable-decoder=pcm_u8,pcm_s8,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s24be,pcm_s32le,pcm_s32be,pcm_f32le,pcm_f32be,pcm_f64le,pcm_f64be,pcm_alaw,pcm_mulaw,adpcm_ima_qt,adpcm_g726le,adpcm_g722,adpcm_sbpro_2,adpcm_sbpro_3,adpcm_sbpro_4,adpcm_ct,alac,wavpack,opus,flac \
+    > "$BUILD/ffmpeg-media.configure.log" 2>&1) || { tail -30 "$BUILD/ffmpeg-media.configure.log" >&2; exit 1; }
+make -C "$BUILD/ffmpeg-media" -j"$(nproc)" > "$BUILD/ffmpeg-media.build.log" 2>&1 || { tail -30 "$BUILD/ffmpeg-media.build.log" >&2; exit 1; }
+make -C "$BUILD/ffmpeg-media" install > /dev/null
+
+# --- libsndfile 1.2.2, for AIFF, Sun AU, CAF and Creative Voice (its tag is an annotated one: this is its commit); no
+# external codecs (FLAC, Ogg, Opus, MPEG) and no programs
+pin_git libsndfile https://github.com/libsndfile/libsndfile 1.2.2 72f6af15e8f85157bd622ed45b979025828b7001
+cmake_build libsndfile -DBUILD_PROGRAMS=OFF -DBUILD_EXAMPLES=OFF -DBUILD_TESTING=OFF -DENABLE_EXTERNAL_LIBS=OFF \
+    -DENABLE_MPEG=OFF -DENABLE_CPACK=OFF -DINSTALL_MANPAGES=OFF -DINSTALL_PKGCONFIG_MODULE=OFF
+
+# --- WavPack 5.8.1, its library (libwavpack); no programs, no assembly
+pin_git wavpack https://github.com/dbry/WavPack 5.8.1 4827b9889665b937b6ed71b9c6c0123152cd7a02
+cmake_build wavpack -DWAVPACK_BUILD_PROGRAMS=OFF -DWAVPACK_BUILD_DOCS=OFF -DWAVPACK_INSTALL_DOCS=OFF -DBUILD_TESTING=OFF \
+    -DWAVPACK_ENABLE_LIBCRYPTO=OFF -DWAVPACK_ENABLE_ASM=OFF
+
+# --- midicsv 1.1, for MIDI (a tarball: it has no public git): a program, not a library, so the program counts
+fetch /tmp/midicsv.tar.gz 7c5a749ab5c4ebac4bd7361df0af65892f380245be57c838e08ec6e4ac9870ef \
+    "https://www.fourmilab.ch/webtools/midicsv/midicsv-1.1.tar.gz"
+mkdir -p "$SRC/midicsv" && tar -xzf /tmp/midicsv.tar.gz -C "$SRC/midicsv" --strip-components=1 && rm /tmp/midicsv.tar.gz
+make -C "$SRC/midicsv" midicsv CC=gcc CFLAGS="$CFLAGS_COV" LDFLAGS=--coverage > "$BUILD/midicsv.build.log" 2>&1 \
+    || { tail -30 "$BUILD/midicsv.build.log" >&2; exit 1; }
+mkdir -p "$PREFIX/midicsv/bin" && cp "$SRC/midicsv/midicsv" "$PREFIX/midicsv/bin/midicsv"
+
 echo "built:"; ls "$PREFIX"

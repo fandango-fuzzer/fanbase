@@ -26,13 +26,14 @@ RUN sed -i 's/^Components: main$/Components: main non-free/' /etc/apt/sources.li
         fonts-dejavu-core fonts-freefont-otf fonts-cantarell \
         gzip bzip2 xz-utils lzip plzip lz4 zstd ncompress busybox \
         qpdf poppler-utils mupdf-tools nifti-bin openssl \
+        sox mkvtoolnix wavpack midicsv gstreamer1.0-tools gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
     && rm -rf /var/lib/apt/lists/*
 
 # `fanbase` is the one to evaluate with; pass FANBASE=/path/to/a.whl to build with a version that is not released.
 ARG FANBASE="fanbase>=0.5"
 RUN pip install --no-cache-dir fandango-fuzzer Pillow pillow-heif soundfile cbor2 cbor-diag fonttools brotli psd-tools \
         isal lz4 zstandard python-snappy cramjam pypdf pikepdf msgpack msgspec tomlkit rtoml pyyaml ruamel.yaml \
-        icalendar ics nibabel pyasn1 asn1crypto dnspython dnslib ${FANBASE:+"$FANBASE"}
+        icalendar ics nibabel pyasn1 asn1crypto dnspython dnslib mutagen mido ${FANBASE:+"$FANBASE"}
 # uvlparser pins an older ANTLR runtime than Fandango's: without its dependencies, Fandango keeps its own
 RUN pip install --no-cache-dir --no-deps uvlparser
 

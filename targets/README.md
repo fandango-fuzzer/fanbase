@@ -12,7 +12,7 @@ A target is code that the evaluation runs, so a change to one is reviewed like a
 | `pillow` | bmp, gif, heic, ico, jpeg, png, ppm, psd, qoi, tga, tiff, webp, xbm, xpm | Python package Pillow (and `pillow-heif`, which gives it a HEIC reader) |
 | `imagemagick` | the same, and farbfeld, hdr and svg | `identify` (ImageMagick); a file that it decodes is accepted, warnings or not. It reads SVG with `rsvg-convert` (`librsvg2-bin`) |
 | `imagemagick-strict` | the same | the same, but a warning rejects the file: "is it clean?" rather than "does it decode?" (not in any format's `targets` by default) |
-| `ffmpeg` | the same as Pillow, and aac, flac, hdr, mp3, ogg, wav | `ffmpeg` (not for jxl: it exits 0 on a truncated JPEG XL file, so it accepts files that nothing decodes) |
+| `ffmpeg` | the same as Pillow, and aac, aiff, au, caf, flac, hdr, mkv, mp3, mp4, ogg, voc, wav, wv | `ffmpeg` (not for jxl: it exits 0 on a truncated JPEG XL file, so it accepts files that nothing decodes) |
 | `djpeg` | jpeg | `djpeg` (libjpeg-turbo) |
 | `djxl` | jxl | `djxl` (`libjxl-tools`); the picture is decoded in full. A small wrapper gives it a file to write to, since the flag that says not to is newer than Ubuntu 24.04's version |
 | `tiffinfo` | tiff | `tiffinfo` (libtiff) |
@@ -20,7 +20,7 @@ A target is code that the evaluation runs, so a change to one is reviewed like a
 | `giftext` | gif | `giftext` (giflib) |
 | `psd-tools` | psd | Python package psd-tools; the document is opened and composited, from its layers where it has them |
 | `pngcheck` | png | `pngcheck` (a strict conformance checker: it says what in a file breaks the specification; a warning rejects it; a small wrapper leaves out its zlib-version warning, which is about the machine) |
-| `libsndfile` | flac, mp3, ogg, wav | Python package soundfile, which brings libsndfile; every frame is read, and a file that says it has frames and gives none is rejected (libsndfile opens some Ogg files it cannot decode) |
+| `libsndfile` | aiff, au, caf, flac, mp3, ogg, voc, wav | Python package soundfile, which brings libsndfile; every frame is read, and a file that says it has frames and gives none is rejected (libsndfile opens some Ogg files it cannot decode) |
 | `flac` | flac | `flac` (libFLAC's own tool: `flac --test` decodes every frame and checks the MD5 sum of the audio) |
 | `ogginfo` | ogg | `ogginfo` (`vorbis-tools`): checks the pages, and the headers of the Vorbis, Theora, Opus, Speex or FLAC streams in them; it does not decode the audio |
 | `mpg123` | mp3 | `mpg123`; it exits 0 whatever it reads, so a small wrapper accepts a file only if mpg123 got audio out of it |
@@ -96,6 +96,13 @@ A target is code that the evaluation runs, so a change to one is reviewed like a
 | `asn1crypto` | der | Python package asn1crypto; one value, read strictly and turned into Python values |
 | `dnspython` | dns | Python package dnspython; a message in wire format |
 | `dnslib` | dns | Python package dnslib; a message in wire format |
+| `sox` | aiff, au, voc | `sox`; `sox FILE -n` reads every sample, and a warning (a header that the data does not match) rejects the file, but for the text of a VOC file, which SoX shows as one |
+| `gstreamer` | aiff, au, mkv, mp4, wv | `gst-launch-1.0` (`gstreamer1.0-tools`, `-plugins-good` and `-plugins-bad`): `filesrc ! parsebin ! fakesink` reads the container to its end with GStreamer's own demuxers and parsers; it decodes nothing |
+| `wvunpack` | wv | `wvunpack` (WavPack's own tool): `wvunpack -v` decodes every block and checks its CRC, and the MD5 of the audio where the file has one |
+| `mkvmerge` | mkv | `mkvmerge` (MKVToolNix): the file remuxed, every block of every track, into a file that is then removed; a warning rejects it |
+| `mutagen` | aiff, mid, mp4, wv | Python package mutagen: the container, its tags, and what it says of the audio |
+| `mido` | mid | Python package mido: every track and event, values out of range as errors, and the file played through for its length |
+| `midicsv` | mid | `midicsv`; every track and event read into CSV |
 
 The `*-cov` targets are the libraries built to be measured, from [`coverage/`](../coverage/README.md), and run only in
 its image, with `fanbase evaluate --coverage`: they are not named by any format, and `fanbase targets` shows them as
@@ -146,11 +153,16 @@ not ready anywhere else.
 | `nifti-clib-cov` | nii | nifti_clib 3.0.1, its NIfTI-2 reader, which reads NIfTI-1 too |
 | `openssl-asn1-cov` | der | OpenSSL 3.5.9, its ASN.1 parser (what `openssl asn1parse` runs) |
 | `c-ares-cov` | dns | c-ares 1.34.5, its DNS message parser |
+| `ffmpeg-aiff-cov`, `ffmpeg-au-cov`, `ffmpeg-caf-cov`, `ffmpeg-voc-cov`, `ffmpeg-wv-cov`, `ffmpeg-mkv-cov`, `ffmpeg-mp4-cov` | aiff, au, caf, voc, wv, mkv, mp4 | FFmpeg n9.0.2, each its demuxer and the decoders of its sound |
+| `libsndfile-aiff-cov`, `libsndfile-au-cov`, `libsndfile-caf-cov`, `libsndfile-voc-cov` | aiff, au, caf, voc | libsndfile 1.2.2, each its reader and its codecs |
+| `wavpack-cov` | wv | WavPack 5.8.1, libwavpack's reading code |
+| `midicsv-cov` | mid | midicsv 1.1, the program itself |
 
 On Debian or Ubuntu: `apt install imagemagick ffmpeg libjpeg-turbo-progs libtiff-tools webp giflib-tools pngcheck librsvg2-bin libjxl-tools
 flac mpg123 faad vorbis-tools libarchive-tools 7zip 7zip-rar unzip cpio cabextract unrar arj unar libxml2-utils expat libxerces-c-samples jq
-yajl-tools nodejs opentype-sanitizer woff2 woff-tools pcf2bdf qpdf poppler-utils mupdf-tools nifti-bin` (`unrar` and `7zip-rar` are in Debian's non-free and Ubuntu's multiverse), and `pip install Pillow pillow-heif soundfile cbor2 cbor-diag fonttools brotli pypdf pikepdf msgpack msgspec tomlkit rtoml
-pyyaml ruamel.yaml icalendar ics nibabel pyasn1 asn1crypto dnspython dnslib`. `fanbase targets` says which of them can run on your machine.
+yajl-tools nodejs opentype-sanitizer woff2 woff-tools pcf2bdf qpdf poppler-utils mupdf-tools nifti-bin sox mkvtoolnix wavpack midicsv
+gstreamer1.0-tools gstreamer1.0-plugins-good gstreamer1.0-plugins-bad` (`unrar` and `7zip-rar` are in Debian's non-free and Ubuntu's multiverse), and `pip install Pillow pillow-heif soundfile cbor2 cbor-diag fonttools brotli pypdf pikepdf msgpack msgspec tomlkit rtoml
+pyyaml ruamel.yaml icalendar ics nibabel pyasn1 asn1crypto dnspython dnslib mutagen mido`. `fanbase targets` says which of them can run on your machine.
 
 **Where a target runs.** On a pull request (`evaluate.yml`), with a read-only token and no secrets, because a pull
 request from a fork brings its own targets. On `main`, once a week and by hand (`evaluate-main.yml`), in a job that

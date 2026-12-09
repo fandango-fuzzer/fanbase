@@ -115,6 +115,64 @@ specs:
   targets:
   - ffmpeg
   - faad
+- format: aiff
+  kind: aiff
+  path: specs/aiff/aiff/aiff.fan
+  sha256: 04edb08949ca764420098c31778c9019f2ec8725c903d58d3e3f7e0eba1a12e4
+  description: 'AIFF and AIFF-C: PCM of 8 to 32 bits, sowt, twos, in24, in32, fl32,
+    fl64, alaw, ulaw and raw, with markers, an instrument with loops, comments, text
+    and application chunks'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: Audio Interchange File Format
+  mime: audio/aiff
+  extensions:
+  - aiff
+  - aif
+  - aifc
+  reference: https://www.loc.gov/preservation/digital/formats/fdd/fdd000005.shtml
+  targets:
+  - ffmpeg
+  - libsndfile
+  - sox
+  - gstreamer
+  - mutagen
+- format: aiff
+  kind: aiff-boundary
+  path: specs/aiff/aiff-boundary/aiff-boundary.fan
+  sha256: 7e684dfd56c05d50c1805cfccf37de11687aa22cffff6b78f9158cbcea4f347b
+  description: 'Same as aiff, at the edges: IMA ADPCM, sample sizes of 1 to 31 bits,
+    3 to 8 channels, rates that are not whole, offsets and block sizes, sound before
+    the common chunk, unknown, ID3, MIDI and AES chunks, no sound, odd comments'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - aiff
+  decodes: always
+  version: '1.0'
+  title: Audio Interchange File Format
+  mime: audio/aiff
+  extensions:
+  - aiff
+  - aif
+  - aifc
+  reference: https://www.loc.gov/preservation/digital/formats/fdd/fdd000005.shtml
+  targets:
+  - ffmpeg
+  - libsndfile
+  - sox
+  - gstreamer
+  - mutagen
 - format: ar
   kind: ar
   path: specs/ar/ar/ar.fan
@@ -209,6 +267,59 @@ specs:
   - 7zip
   - arj
   - unar
+- format: au
+  kind: au
+  path: specs/au/au/au.fan
+  sha256: 6e301c318ba693a42875faece978b5208468d48904ff66193961ee61bd6de9f5
+  description: 'Sun and NeXT audio: mu-law, A-law, linear PCM of 8 to 32 bits and
+    floats, in one or two channels, the data size given or unknown, annotations'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: Sun and NeXT audio
+  mime: audio/basic
+  extensions:
+  - au
+  - snd
+  reference: https://pubs.opengroup.org/external/auformat.html
+  targets:
+  - ffmpeg
+  - libsndfile
+  - sox
+  - gstreamer
+- format: au
+  kind: au-boundary
+  path: specs/au/au-boundary/au-boundary.fan
+  sha256: 345c37ad26da23269721c7443a43da7cd3a03914c27508b56fffdca098b04c36
+  description: 'Same as au, at the edges: G.721, G.722 and G.723 ADPCM, 3 to 32 channels,
+    rates of 1 to 384,000 Hz, long and binary annotations, no annotation, unaligned
+    data'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - au
+  decodes: always
+  version: '1.0'
+  title: Sun and NeXT audio
+  mime: audio/basic
+  extensions:
+  - au
+  - snd
+  reference: https://pubs.opengroup.org/external/auformat.html
+  targets:
+  - ffmpeg
+  - libsndfile
+  - sox
+  - gstreamer
 - format: bmp
   kind: bmp
   path: specs/bmp/bmp/bmp.fan
@@ -398,6 +509,55 @@ specs:
   - libarchive
   - 7zip
   - cabextract
+- format: caf
+  kind: caf
+  path: specs/caf/caf/caf.fan
+  sha256: beb30541532343162b579ee8d57b65059fdb175014d9d253911da586e77ee479
+  description: 'Core Audio Format: linear PCM of 16 to 64 bits in either byte order,
+    A-law, mu-law, IMA ADPCM and ALAC with its cookie and packet table, channel layouts,
+    information, strings and free space'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: Core Audio Format
+  mime: audio/x-caf
+  extensions:
+  - caf
+  reference: https://developer.apple.com/library/archive/documentation/MusicAudio/Reference/CAFSpec/CAF_intro/CAF_intro.html
+  targets:
+  - ffmpeg
+  - libsndfile
+- format: caf
+  kind: caf-boundary
+  path: specs/caf/caf-boundary/caf-boundary.fan
+  sha256: 3baeb1eff4dd85584921404c7ff0e0271742e9e9eead5fd2e781de12d780cc14
+  description: 'Same as caf, at the edges: 8-bit PCM, ALAC of 20 and 32 bits, 3 to
+    8 channels with descriptions and ALAC elements, priming frames, markers, regions,
+    instrument, MIDI, overview, peak and unknown chunks, chunks after the data, edit
+    counts'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - caf
+  decodes: always
+  version: '1.0'
+  title: Core Audio Format
+  mime: audio/x-caf
+  extensions:
+  - caf
+  reference: https://developer.apple.com/library/archive/documentation/MusicAudio/Reference/CAFSpec/CAF_intro/CAF_intro.html
+  targets:
+  - ffmpeg
+  - libsndfile
 - format: cbor
   kind: cbor
   path: specs/cbor/cbor/cbor.fan
@@ -1377,6 +1537,114 @@ specs:
   targets:
   - lz4
   - python-lz4
+- format: mid
+  kind: mid
+  path: specs/mid/mid/mid.fan
+  sha256: fd6b77d8f56947a1847b7883427e04acaeefb8ed8180a8d27d3b2efbd9d632a0
+  description: 'Standard MIDI Files of format 0 and 1: notes, pressure, controllers,
+    programs and pitch bend in 16 channels, with and without running status, system
+    exclusive, and the meta events (texts, tempo, SMPTE offset, time and key signatures,
+    ports, sequencer data)'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: Standard MIDI File
+  mime: audio/midi
+  extensions:
+  - mid
+  - midi
+  reference: https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml
+  targets:
+  - mido
+  - midicsv
+  - mutagen
+- format: mid
+  kind: mid-boundary
+  path: specs/mid/mid-boundary/mid-boundary.fan
+  sha256: 7b01565d369c5921a156e4bbd9021077e0b31bba6e0d40e0382dfa390070fca7
+  description: 'Same as mid, at the edges: format 2, SMPTE divisions, system exclusive
+    in packets, unknown meta events, delta times up to 0x0FFFFFFF, long and UTF-8
+    text, empty tracks, 5 to 16 tracks'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - mid
+  decodes: always
+  version: '1.0'
+  title: Standard MIDI File
+  mime: audio/midi
+  extensions:
+  - mid
+  - midi
+  reference: https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml
+  targets:
+  - mido
+  - midicsv
+  - mutagen
+- format: mkv
+  kind: mkv
+  path: specs/mkv/mkv/mkv.fan
+  sha256: f6a38e4f22afe0068364a2665f72198d8c072fb9a4b8266b5a3ace09c3cf265e
+  description: 'Matroska: PCM in either byte order, floats and ALAC, a UTF-8 subtitle
+    track, simple blocks or block groups, seek head, cues, tags, chapters, segment
+    information, track names and languages, void elements'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: Matroska and WebM
+  mime: video/x-matroska
+  extensions:
+  - mkv
+  - mka
+  - webm
+  reference: https://www.rfc-editor.org/rfc/rfc9559
+  targets:
+  - ffmpeg
+  - mkvmerge
+  - gstreamer
+- format: mkv
+  kind: mkv-boundary
+  path: specs/mkv/mkv-boundary/mkv-boundary.fan
+  sha256: 875434bc26aa78bec777db8426d73f851f76cb11270457e0b3e471fd4e75055c
+  description: 'Same as mkv, at the edges: WebM with Opus, Xiph, EBML and fixed lacing,
+    unknown sizes, 8-byte sizes, CRC-32 elements, zlib and header-stripping compression,
+    attachments, nested chapters, more tracks, invisible and discardable blocks, unknown
+    elements'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - mkv
+  decodes: always
+  version: '1.0'
+  title: Matroska and WebM
+  mime: video/x-matroska
+  extensions:
+  - mkv
+  - mka
+  - webm
+  reference: https://www.rfc-editor.org/rfc/rfc9559
+  targets:
+  - ffmpeg
+  - mkvmerge
+  - gstreamer
 - format: mp3
   kind: mp3
   path: specs/mp3/mp3/mp3.fan
@@ -1447,6 +1715,58 @@ specs:
   - ffmpeg
   - libsndfile
   - mpg123
+- format: mp4
+  kind: mp4
+  path: specs/mp4/mp4/mp4.fan
+  sha256: d1f19131cb07f72d84e0713a02811102ac2ade092561d19787faf21bcc0eba01
+  description: 'MP4 and M4A audio: ISO PCM (ipcm, fpcm), ALAC and Opus in one track,
+    with edit lists, iTunes tags, free space, and the media data before or after the
+    movie'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: MPEG-4 and the ISO base media file format
+  mime: video/mp4
+  extensions:
+  - mp4
+  - m4a
+  reference: https://www.loc.gov/preservation/digital/formats/fdd/fdd000155.shtml
+  targets:
+  - ffmpeg
+  - gstreamer
+  - mutagen
+- format: mp4
+  kind: mp4-boundary
+  path: specs/mp4/mp4-boundary/mp4-boundary.fan
+  sha256: 786af8d65d7bcbac428712b935968b8fbf9ab42f373a8c1974dd78bc94eaac4c
+  description: 'Same as mp4, at the edges: co64, stz2, version 1 headers, 64-bit and
+    open-ended media data, fragmented files, more tracks, ALAC and PCM of 3 to 8 channels,
+    Opus roll groups, empty edits, unknown and uuid boxes'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - mp4
+  decodes: always
+  version: '1.0'
+  title: MPEG-4 and the ISO base media file format
+  mime: video/mp4
+  extensions:
+  - mp4
+  - m4a
+  reference: https://www.loc.gov/preservation/digital/formats/fdd/fdd000155.shtml
+  targets:
+  - ffmpeg
+  - gstreamer
+  - mutagen
 - format: msgpack
   kind: msgpack
   path: specs/msgpack/msgpack/msgpack.fan
@@ -2675,6 +2995,56 @@ specs:
   reference: https://github.com/Universal-Variability-Language/uvl-parser
   targets:
   - uvl-python
+- format: voc
+  kind: voc
+  path: specs/voc/voc/voc.fan
+  sha256: fcda679d991ea9e0aa3dda33eb4cc56a4468e7e1302f09fdfbd050275da8f154
+  description: 'Creative Voice files 1.10 and 1.20: 8-bit and 16-bit PCM, A-law and
+    mu-law in old and new sound blocks, stereo through extended blocks, continuations
+    with silence, text and markers between them, the terminator'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: Creative Voice
+  mime: audio/x-voc
+  extensions:
+  - voc
+  reference: https://moddingwiki.shikadi.net/wiki/VOC_Format
+  targets:
+  - ffmpeg
+  - libsndfile
+  - sox
+- format: voc
+  kind: voc-boundary
+  path: specs/voc/voc-boundary/voc-boundary.fan
+  sha256: 36df6dbe1bf3be5392769effd9427cacebf92a462b68ad5d23c0fae34a25b3a6
+  description: 'Same as voc, at the edges: Creative ADPCM of 4, 3 and 2 bits and codec
+    0x200, repeated sound, rates of 3,906 Hz and 1 MHz, silence after the sound, long
+    text, no terminator'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - voc
+  decodes: always
+  version: '1.0'
+  title: Creative Voice
+  mime: audio/x-voc
+  extensions:
+  - voc
+  reference: https://moddingwiki.shikadi.net/wiki/VOC_Format
+  targets:
+  - ffmpeg
+  - libsndfile
+  - sox
 - format: wav
   kind: wav
   path: specs/wav/wav/wav.fan
@@ -2866,6 +3236,58 @@ specs:
   - fonttools
   - ots
   - woff2-decompress
+- format: wv
+  kind: wv
+  path: specs/wv/wv/wv.fan
+  sha256: e00e64147fdfd868dc49c467915f1925740441a82b0b1670453d0147dd2ebbef
+  description: 'WavPack 4 and 5, lossless: 8, 16 and 24 bits, mono and stereo, joint
+    stereo, 1 to 3 decorrelation passes of terms 1 to 8, 17 and 18, residuals coded
+    as WavPack codes them, RIFF headers, MD5 sums, APEv2 tags'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  decodes: always
+  version: '1.0'
+  title: WavPack
+  mime: audio/x-wavpack
+  extensions:
+  - wv
+  reference: https://www.wavpack.com/WavPack5FileFormat.pdf
+  targets:
+  - ffmpeg
+  - wvunpack
+  - gstreamer
+  - mutagen
+- format: wv
+  kind: wv-boundary
+  path: specs/wv/wv-boundary/wv-boundary.fan
+  sha256: bf4d4666dde6e4c104d1079c24aacf8f5fdd05b3ccec0fa6bbc2a096fde27d98
+  description: 'Same as wv, at the edges: rates outside the table, 3 to 8 channels
+    in grouped blocks with channel information, false stereo, an unknown total, metadata-only
+    blocks, up to 16 decorrelation passes, versions 4.02 to 4.10'
+  fanbase: 0.5.0
+  fandango: '>=1.3'
+  requires: []
+  authors:
+  - The Fandango Fuzzer Team
+  license: Apache-2.0
+  extends:
+  - wv
+  decodes: always
+  version: '1.0'
+  title: WavPack
+  mime: audio/x-wavpack
+  extensions:
+  - wv
+  reference: https://www.wavpack.com/WavPack5FileFormat.pdf
+  targets:
+  - ffmpeg
+  - wvunpack
+  - gstreamer
+  - mutagen
 - format: xbm
   kind: xbm
   path: specs/xbm/xbm/xbm.fan

@@ -1,0 +1,9 @@
+# What is true of every spec of this format. A spec's own metadata.yml wins.
+title: Core Audio Format
+mime: audio/x-caf
+extensions:
+- caf
+reference: https://developer.apple.com/library/archive/documentation/MusicAudio/Reference/CAFSpec/CAF_intro/CAF_intro.html
+targets:
+- ffmpeg
+- libsndfile

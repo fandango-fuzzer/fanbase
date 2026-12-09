@@ -1,0 +1,11 @@
+title: MKVToolNix (mkvmerge)
+formats: [mkv]
+run: ["{python}", "{dir}/harness.py", "{file}"]   # mkvmerge -o /dev/null: the file read through, every block of every track; a warning rejects it
+needs:
+  commands: [mkvmerge]
+version: ["mkvmerge", "--version"]
+classify:
+  - match: "(?i)not supported|unsupported|unknown codec|could not be recognized"
+    as: unsupported
+  - match: "(?i)out of memory"
+    as: resource-limit

@@ -160,6 +160,24 @@ jobs:
               cov-snapshot $lib | python3 -c "import json,sys; d=json.load(sys.stdin); assert d[\"lines\"][\"covered\"], \"nothing was counted\"; print(sys.argv[1], len(d[\"lines\"][\"covered\"]), \"of\", d[\"lines\"][\"total\"], \"lines\")" $lib
             done'
 
+      - name: Every reader of AIFF, Sun AU, CAF, Creative Voice, WavPack, Matroska, MP4 and MIDI reads a real file of its format, and counts it
+        run: |
+          docker run --rm fanbase-coverage sh -c '
+            set -e
+            cd /tmp
+            for item in ffmpeg-media-harness:ffmpeg-aiff:aiff/ffmpeg-pcm_s16be.aiff ffmpeg-media-harness:ffmpeg-au:au/sox-u-law.au \
+                        ffmpeg-media-harness:ffmpeg-caf:caf/ffmpeg-alac.caf ffmpeg-media-harness:ffmpeg-voc:voc/sox-eight-bit.voc \
+                        ffmpeg-media-harness:ffmpeg-wv:wv/wavpack-default.wv ffmpeg-media-harness:ffmpeg-mkv:mkv/mkvmerge-pcm.mkv \
+                        ffmpeg-media-harness:ffmpeg-mp4:mp4/ffmpeg-alac.m4a sndfile-harness:libsndfile-aiff:aiff/libsndfile-pcm_16.aiff \
+                        sndfile-harness:libsndfile-au:au/libsndfile-g721_32.au sndfile-harness:libsndfile-caf:caf/libsndfile-alac_16.caf \
+                        sndfile-harness:libsndfile-voc:voc/libsndfile-pcm_16.voc wavpack-harness:wavpack:wv/wavpack-m.wv \
+                        midicsv-cov:midicsv:mid/csvmidi-format-1.mid; do
+              harness=${item%%:*}; rest=${item#*:}; lib=${rest%%:*}; seed=${rest#*:}
+              cov-reset $lib
+              $harness /opt/cov/seeds/$seed > /dev/null
+              cov-snapshot $lib | python3 -c "import json,sys; d=json.load(sys.stdin); assert d[\"lines\"][\"covered\"], \"nothing was counted\"; print(sys.argv[1], len(d[\"lines\"][\"covered\"]), \"of\", d[\"lines\"][\"total\"], \"lines\")" $lib
+            done'
+
       - name: Publish
         if: github.ref == 'refs/heads/main'
         env:
