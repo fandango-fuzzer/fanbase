@@ -1,0 +1,11 @@
+# What is true of every spec of this format. A spec's own metadata.yml wins.
+title: WavPack
+mime: audio/x-wavpack
+extensions:
+- wv
+reference: https://www.wavpack.com/WavPack5FileFormat.pdf
+targets:
+- ffmpeg
+- wvunpack
+- gstreamer
+- mutagen

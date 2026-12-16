@@ -9,7 +9,9 @@
 # PSD and farbfeld are made by ImageMagick, and some of them by FFmpeg's and Pillow's writers too.
 # PDF files are written by cairo, MuPDF and Pillow, and again by qpdf and MuPDF in the ways they can write one; the
 # other formats by the libraries that write them (msgpack, tomlkit, PyYAML, icalendar, nibabel, dnspython and others),
-# and ASN.1 DER by OpenSSL (its generator of values, keys, certificates).
+# and ASN.1 DER by OpenSSL (its generator of values, keys, certificates). AIFF, Sun AU, CAF and Creative Voice are
+# written by FFmpeg, SoX and libsndfile, WavPack by its own encoder, Matroska by mkvmerge and FFmpeg, MP4 by FFmpeg, and
+# MIDI by csvmidi and mido.
 set -eu
 OUT=/opt/cov/seeds
 mkdir -p "$OUT/png" "$OUT/jpeg" "$OUT/gif" "$OUT/tiff" "$OUT/webp" "$OUT/bmp" "$OUT/heic" "$OUT/jxl" "$OUT/ppm" "$OUT/xbm" "$OUT/xpm" "$OUT/svg" \
@@ -17,7 +19,8 @@ mkdir -p "$OUT/png" "$OUT/jpeg" "$OUT/gif" "$OUT/tiff" "$OUT/webp" "$OUT/bmp" "$
     "$OUT/zip" "$OUT/tar" "$OUT/7z" "$OUT/rar" "$OUT/cab" "$OUT/cpio" "$OUT/arj" "$OUT/ar" \
     "$OUT/xml" "$OUT/json" "$OUT/cbor" "$OUT/ttf" "$OUT/otf" "$OUT/woff" "$OUT/woff2" "$OUT/pcf" \
     "$OUT/tga" "$OUT/qoi" "$OUT/hdr" "$OUT/ico" "$OUT/psd" "$OUT/farbfeld" \
-    "$OUT/pdf" "$OUT/msgpack" "$OUT/toml" "$OUT/yaml" "$OUT/ics" "$OUT/nii" "$OUT/der" "$OUT/dns"
+    "$OUT/pdf" "$OUT/msgpack" "$OUT/toml" "$OUT/yaml" "$OUT/ics" "$OUT/nii" "$OUT/der" "$OUT/dns" \
+    "$OUT/aiff" "$OUT/au" "$OUT/caf" "$OUT/voc" "$OUT/wv" "$OUT/mkv" "$OUT/mp4" "$OUT/mid"
 cd /tmp
 convert rose: -resize 70x46 base.png
 
@@ -701,6 +704,139 @@ for rr in dnslib.RR.fromZone("example.net. 60 IN MX 5 mx.example.net.\nmx.exampl
     reply.add_answer(rr)
 open(f"{out}/dnslib-reply.dns", "wb").write(reply.pack())
 open(f"{out}/dnslib-query.dns", "wb").write(dnslib.DNSRecord.question("_sip._udp.example.net", "SRV").pack())
+PYTHON
+
+# AIFF, Sun AU, CAF and Creative Voice, by the system's FFmpeg, SoX and libsndfile (through soundfile) from the two
+# tones: the sample formats and compressions each of them writes. WavPack by its own encoder in its modes (fast, high,
+# very high, extra, joint stereo off, MD5, hybrid) and by FFmpeg; Matroska and WebM by mkvmerge and FFmpeg (PCM, FLAC,
+# ALAC, Opus; chapters, tags, an attachment, compression); MP4 by FFmpeg (ALAC, PCM, floats, Opus, FLAC; fragmented,
+# moved to the front, tagged); MIDI by csvmidi, from CSV, and by mido
+for codec in pcm_s16be pcm_s24be pcm_s32be pcm_s8 pcm_f32be pcm_f64be pcm_alaw pcm_mulaw adpcm_ima_qt; do
+    sound -i tones.wav -c:a "$codec" "$OUT/aiff/ffmpeg-$codec.aiff"
+done
+sound -i tones.wav -metadata title=Seed -metadata artist=Fanbase -metadata copyright=CC0 -write_id3v2 1 "$OUT/aiff/ffmpeg-tagged.aiff"
+sox tones.wav -b 8 "$OUT/aiff/sox-eight-bit.aiff"
+sox tones.wav --comment "a comment for the seed" "$OUT/aiff/sox-comment.aiff"
+for codec in pcm_mulaw pcm_alaw pcm_s8 pcm_s16be pcm_s24be pcm_s32be pcm_f32be pcm_f64be; do
+    sound -i tones.wav -ac 1 -c:a "$codec" "$OUT/au/ffmpeg-$codec.au"
+done
+sound -i tones.wav -ac 1 -ar 16000 -c:a adpcm_g722 "$OUT/au/ffmpeg-g722.au"
+sox tones.wav -e u-law -r 8000 -c 1 "$OUT/au/sox-u-law.au"
+sox tones.wav --comment "annotation" -b 16 "$OUT/au/sox-annotated.au"
+for codec in pcm_s16le pcm_s24be pcm_f32le pcm_f64be pcm_alaw pcm_mulaw adpcm_ima_qt alac; do
+    sound -i tones.wav -c:a "$codec" "$OUT/caf/ffmpeg-$codec.caf"
+done
+for codec in pcm_u8 pcm_s16le pcm_alaw pcm_mulaw; do
+    sound -i tones.wav -ac 1 -ar 22050 -c:a "$codec" "$OUT/voc/ffmpeg-$codec.voc"
+done
+sox tones.wav -b 8 -e unsigned "$OUT/voc/sox-eight-bit.voc"
+sox tones.wav -b 16 -e signed "$OUT/voc/sox-sixteen-bit.voc"
+python3 - "$OUT" <<'PYTHON'
+import sys
+import soundfile
+out = sys.argv[1]
+data, rate = soundfile.read("tones.wav")
+for kind, subtypes in (("AIFF", ["PCM_U8", "PCM_16", "PCM_24", "FLOAT", "ULAW", "ALAW", "IMA_ADPCM"]),
+                       ("AU", ["PCM_16", "FLOAT", "DOUBLE", "G721_32", "G723_24", "G723_40"]),
+                       ("CAF", ["PCM_16", "PCM_24", "FLOAT", "ALAC_16", "ALAC_20", "ALAC_24", "ALAC_32", "ULAW"]),
+                       ("VOC", ["PCM_U8", "PCM_16", "ULAW", "ALAW"])):
+    for subtype in subtypes:
+        sound = data[:, 0] if subtype.startswith("G72") or kind == "VOC" else data
+        soundfile.write(f"{out}/{kind.lower()}/libsndfile-{subtype.lower()}.{kind.lower()}", sound,
+                        8000 if subtype.startswith("G72") else rate, subtype=subtype, format=kind)
+PYTHON
+for mode in "" -f -h -hh -x6 -j0 -m -b2.5 -b3.0x; do
+    wavpack -q -y $mode tones.wav -o "$OUT/wv/wavpack${mode:--default}.wv"
+done
+sound -i tones.wav -ac 1 -ar 8000 -c:a pcm_u8 eight.wav && wavpack -q -y eight.wav -o "$OUT/wv/wavpack-eight-bit.wv"
+sound -i tones.wav -c:a pcm_s24le t24.wav && wavpack -q -y -m t24.wav -o "$OUT/wv/wavpack-24-bit.wv"
+sound -i tones.wav -c:a pcm_f32le tf.wav && wavpack -q -y tf.wav -o "$OUT/wv/wavpack-float.wv"
+sound -i tones.wav -af "pan=5.1|FL=c0|FR=c1|FC=c0|LFE=c1|BL=c0|BR=c1" t6.wav && wavpack -q -y t6.wav -o "$OUT/wv/wavpack-six-channels.wv"
+sound -i tones.wav -c:a wavpack "$OUT/wv/ffmpeg.wv"
+rm -f eight.wav t24.wav tf.wav t6.wav
+mkvmerge -q -o "$OUT/mkv/mkvmerge-pcm.mkv" tones.wav
+sound -i tones.wav -c:a flac tones.flac && mkvmerge -q -o "$OUT/mkv/mkvmerge-flac.mkv" --title Seed tones.flac
+mkvmerge -q -o "$OUT/mkv/mkvmerge-zlib.mkv" --compression 0:zlib tones.wav
+printf ';FFMETADATA1\ntitle=Seed\n[CHAPTER]\nTIMEBASE=1/1000\nSTART=0\nEND=250\ntitle=First\n[CHAPTER]\nTIMEBASE=1/1000\nSTART=250\nEND=500\ntitle=Second\n' > chapters.txt
+sound -i tones.wav -i chapters.txt -map_metadata 1 -map_chapters 1 -c:a alac "$OUT/mkv/ffmpeg-alac-chapters.mkv"
+sound -i tones.wav -c:a pcm_f32le -metadata title=Seed -metadata artist=Fanbase "$OUT/mkv/ffmpeg-float-tags.mkv"
+sound -i tones.wav -c:a pcm_s16le -attach chapters.txt -metadata:s:t mimetype=text/plain "$OUT/mkv/ffmpeg-attachment.mkv"
+sound -i tones.wav -c:a libopus "$OUT/mkv/ffmpeg-opus.webm"
+sound -i tones.wav -c:a pcm_s16le -live 1 -cluster_time_limit 100 "$OUT/mkv/ffmpeg-live.mkv"
+sound -i tones.wav -c:a alac "$OUT/mp4/ffmpeg-alac.m4a"
+sound -i tones.wav -c:a pcm_s16le "$OUT/mp4/ffmpeg-ipcm.mp4"
+sound -i tones.wav -c:a pcm_s24be "$OUT/mp4/ffmpeg-ipcm-24.mp4"
+sound -i tones.wav -c:a pcm_f32le "$OUT/mp4/ffmpeg-fpcm.mp4"
+sound -i tones.wav -c:a libopus "$OUT/mp4/ffmpeg-opus.mp4"
+sound -i tones.wav -c:a flac "$OUT/mp4/ffmpeg-flac.mp4"
+sound -i tones.wav -c:a alac -movflags frag_keyframe+empty_moov "$OUT/mp4/ffmpeg-fragmented.mp4"
+sound -i tones.wav -c:a alac -movflags +faststart -metadata title=Seed -metadata artist=Fanbase -metadata album=Seeds "$OUT/mp4/ffmpeg-faststart-tags.m4a"
+rm -f tones.flac chapters.txt
+cat > zero.csv <<'CSV'
+0, 0, Header, 0, 1, 480
+1, 0, Start_track
+1, 0, Title_t, "A seed"
+1, 0, Tempo, 500000
+1, 0, Time_signature, 4, 2, 24, 8
+1, 0, Key_signature, -3, "major"
+1, 0, Program_c, 0, 19
+1, 0, Note_on_c, 0, 60, 90
+1, 240, Note_on_c, 0, 64, 90
+1, 480, Note_off_c, 0, 60, 0
+1, 480, Control_c, 0, 7, 100
+1, 600, Pitch_bend_c, 0, 9000
+1, 720, Note_off_c, 0, 64, 64
+1, 960, End_track
+0, 0, End_of_file
+CSV
+cat > one.csv <<'CSV'
+0, 0, Header, 1, 3, 96
+1, 0, Start_track
+1, 0, Copyright_t, "CC0"
+1, 0, Tempo, 600000
+1, 0, SMPTE_offset, 96, 0, 0, 0, 0
+1, 0, Sequencer_specific, 3, 0, 0, 65
+1, 384, End_track
+2, 0, Start_track
+2, 0, Title_t, "Melody"
+2, 0, MIDI_port, 0
+2, 0, Note_on_c, 1, 72, 100
+2, 96, Poly_aftertouch_c, 1, 72, 50
+2, 192, Note_on_c, 1, 72, 0
+2, 192, Channel_aftertouch_c, 1, 30
+2, 200, System_exclusive, 5, 126, 127, 9, 1, 247
+2, 384, End_track
+3, 0, Start_track
+3, 0, Text_t, "Drums"
+3, 0, Channel_prefix, 9
+3, 0, Note_on_c, 9, 36, 127
+3, 48, Note_on_c, 9, 36, 0
+3, 96, Marker_t, "Bar 2"
+3, 96, Cue_point_t, "Cue"
+3, 96, Lyric_t, "la"
+3, 384, End_track
+0, 0, End_of_file
+CSV
+csvmidi zero.csv "$OUT/mid/csvmidi-format-0.mid"
+csvmidi one.csv "$OUT/mid/csvmidi-format-1.mid"
+csvmidi -z one.csv "$OUT/mid/csvmidi-no-running-status.mid"
+rm -f zero.csv one.csv
+python3 - "$OUT/mid" <<'PYTHON'
+import sys
+import mido
+out = sys.argv[1]
+for kind in (0, 1, 2):
+    song = mido.MidiFile(type=kind, ticks_per_beat=240)
+    for t in range(1 if kind == 0 else 3):
+        track = mido.MidiTrack()
+        song.tracks.append(track)
+        track.append(mido.MetaMessage("track_name", name=f"Track {t}"))
+        for k in range(16):
+            track.append(mido.Message("note_on", channel=t, note=48 + k, velocity=80, time=0 if k == 0 else 60))
+            track.append(mido.Message("note_off", channel=t, note=48 + k, velocity=0, time=60))
+        track.append(mido.Message("control_change", channel=t, control=64, value=127, time=0))
+        track.append(mido.Message("sysex", data=[0x7e, 0x7f, 0x09, 0x01]))
+    song.save(f"{out}/mido-type-{kind}.mid")
 PYTHON
 
 cp /opt/cov/seed-sources/svg/*.svg "$OUT/svg/"

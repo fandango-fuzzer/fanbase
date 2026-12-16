@@ -1,14 +1,19 @@
 title: FFmpeg
 formats:
 - aac
+- aiff
+- au
 - bmp
+- caf
 - flac
 - gif
 - hdr
 - heic
 - ico
 - jpeg
+- mkv
 - mp3
+- mp4
 - ogg
 - png
 - ppm
@@ -16,8 +21,10 @@ formats:
 - qoi
 - tga
 - tiff
+- voc
 - wav
 - webp
+- wv
 - xbm
 - xpm
 run:

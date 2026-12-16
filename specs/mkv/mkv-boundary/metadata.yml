@@ -1,0 +1,16 @@
+format: mkv
+kind: mkv-boundary
+description: 'Same as mkv, at the edges: WebM with Opus, Xiph, EBML and fixed lacing,
+  unknown sizes, 8-byte sizes, CRC-32 elements, zlib and header-stripping compression,
+  attachments, nested chapters, more tracks, invisible and discardable blocks, unknown
+  elements'
+fanbase: 0.5.0
+fandango: '>=1.3'
+requires: []
+authors:
+- The Fandango Fuzzer Team
+license: Apache-2.0
+extends:
+- mkv
+decodes: always
+version: '1.0'

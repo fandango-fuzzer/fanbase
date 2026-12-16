@@ -1,0 +1,13 @@
+title: FFmpeg's MP4 demuxer, built to be measured
+formats: [mp4]
+run: ["/opt/cov/bin/ffmpeg-media-harness", "{file}"]
+needs:
+  commands: [ffmpeg-media-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "ffmpeg-mp4"]
+classify:
+  - match: "(?i)too large|exceeds|out of memory|memory limit"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "ffmpeg-mp4"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "ffmpeg-mp4"]
+  seeds: ["/opt/cov/seeds/mp4/*"]

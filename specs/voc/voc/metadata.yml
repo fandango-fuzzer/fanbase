@@ -1,0 +1,13 @@
+format: voc
+kind: voc
+description: 'Creative Voice files 1.10 and 1.20: 8-bit and 16-bit PCM, A-law and
+  mu-law in old and new sound blocks, stereo through extended blocks, continuations
+  with silence, text and markers between them, the terminator'
+fanbase: 0.5.0
+fandango: '>=1.3'
+requires: []
+authors:
+- The Fandango Fuzzer Team
+license: Apache-2.0
+decodes: always
+version: '1.0'

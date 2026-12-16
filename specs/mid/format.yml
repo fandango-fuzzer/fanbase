@@ -1,0 +1,11 @@
+# What is true of every spec of this format. A spec's own metadata.yml wins.
+title: Standard MIDI File
+mime: audio/midi
+extensions:
+- mid
+- midi
+reference: https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml
+targets:
+- mido
+- midicsv
+- mutagen

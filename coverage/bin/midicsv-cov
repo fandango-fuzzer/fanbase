@@ -1,0 +1,3 @@
+#!/bin/sh
+# midicsv, built to be measured, reading a Standard MIDI File into CSV that goes nowhere: usage: midicsv-cov FILE
+exec /opt/cov/prefix/midicsv/bin/midicsv "$1" /dev/null

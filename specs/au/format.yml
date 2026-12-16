@@ -1,0 +1,12 @@
+# What is true of every spec of this format. A spec's own metadata.yml wins.
+title: Sun and NeXT audio
+mime: audio/basic
+extensions:
+- au
+- snd
+reference: https://pubs.opengroup.org/external/auformat.html
+targets:
+- ffmpeg
+- libsndfile
+- sox
+- gstreamer

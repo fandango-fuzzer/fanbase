@@ -1,0 +1,11 @@
+title: WavPack (wvunpack)
+formats: [wv]
+run: ["wvunpack", "-q", "-v", "{file}"]   # wvunpack -v: every block decoded and its checksum checked, and the MD5 of the audio where the file has one
+needs:
+  commands: [wvunpack]
+version: ["wvunpack", "--version"]
+classify:
+  - match: "(?i)not compatible with this version|unsupported"
+    as: unsupported
+  - match: "(?i)out of memory"
+    as: resource-limit

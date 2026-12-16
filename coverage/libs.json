@@ -580,5 +580,122 @@
     "objects": "/c-ares\\.dir/record/ares_dns_(parse|record|name|mapping|multistring)\\.c\\.gcno$",
     "include": "^src/lib/record/ares_dns_(parse|record|name|mapping|multistring)\\.c$",
     "exclude": "^$"
+  },
+  "ffmpeg-aiff": {
+    "title": "FFmpeg (AIFF)",
+    "version": "9.0.2",
+    "src": "/opt/cov/src/ffmpeg",
+    "build": "/opt/cov/build/ffmpeg-media",
+    "objects": "^libavformat/(aiffdec|aiff|pcm)\\.|^libavcodec/(pcm|adpcm|adpcm_data)\\.",
+    "include": "^libavformat/(aiffdec|aiff|pcm)\\.c$|^libavcodec/(pcm|adpcm|adpcm_data)\\.c$",
+    "exclude": "^$"
+  },
+  "ffmpeg-au": {
+    "title": "FFmpeg (Sun AU)",
+    "version": "9.0.2",
+    "src": "/opt/cov/src/ffmpeg",
+    "build": "/opt/cov/build/ffmpeg-media",
+    "objects": "^libavformat/(au|pcm)\\.|^libavcodec/(pcm|g726|g722dec|g722)\\.",
+    "include": "^libavformat/(au|pcm)\\.c$|^libavcodec/(pcm|g726|g722dec|g722)\\.c$",
+    "exclude": "^$"
+  },
+  "ffmpeg-caf": {
+    "title": "FFmpeg (CAF)",
+    "version": "9.0.2",
+    "src": "/opt/cov/src/ffmpeg",
+    "build": "/opt/cov/build/ffmpeg-media",
+    "objects": "^libavformat/(cafdec|caf|pcm)\\.|^libavcodec/(alac|alac_data|pcm|adpcm|adpcm_data)\\.",
+    "include": "^libavformat/(cafdec|caf|pcm)\\.c$|^libavcodec/(alac|alac_data|pcm|adpcm|adpcm_data)\\.c$",
+    "exclude": "^$"
+  },
+  "ffmpeg-voc": {
+    "title": "FFmpeg (Creative Voice)",
+    "version": "9.0.2",
+    "src": "/opt/cov/src/ffmpeg",
+    "build": "/opt/cov/build/ffmpeg-media",
+    "objects": "^libavformat/(vocdec|voc|pcm)\\.|^libavcodec/(pcm|adpcm|adpcm_data)\\.",
+    "include": "^libavformat/(vocdec|voc|pcm)\\.c$|^libavcodec/(pcm|adpcm|adpcm_data)\\.c$",
+    "exclude": "^$"
+  },
+  "ffmpeg-wv": {
+    "title": "FFmpeg (WavPack)",
+    "version": "9.0.2",
+    "src": "/opt/cov/src/ffmpeg",
+    "build": "/opt/cov/build/ffmpeg-media",
+    "objects": "^libavformat/(wvdec|wv|apetag)\\.|^libavcodec/(wavpack)\\.",
+    "include": "^libavformat/(wvdec|wv|apetag)\\.c$|^libavcodec/(wavpack)\\.c$",
+    "exclude": "^$"
+  },
+  "ffmpeg-mkv": {
+    "title": "FFmpeg (Matroska)",
+    "version": "9.0.2",
+    "src": "/opt/cov/src/ffmpeg",
+    "build": "/opt/cov/build/ffmpeg-media",
+    "objects": "^libavformat/(matroskadec|matroska)\\.|^libavcodec/(alac|alac_data|pcm)\\.",
+    "include": "^libavformat/(matroskadec|matroska)\\.c$|^libavcodec/(alac|alac_data|pcm)\\.c$",
+    "exclude": "^$"
+  },
+  "ffmpeg-mp4": {
+    "title": "FFmpeg (MP4)",
+    "version": "9.0.2",
+    "src": "/opt/cov/src/ffmpeg",
+    "build": "/opt/cov/build/ffmpeg-media",
+    "objects": "^libavformat/(mov|isom|mov_chan)\\.|^libavcodec/(alac|alac_data|pcm)\\.",
+    "include": "^libavformat/(mov|isom|mov_chan)\\.c$|^libavcodec/(alac|alac_data|pcm)\\.c$",
+    "exclude": "^$"
+  },
+  "libsndfile-aiff": {
+    "title": "libsndfile (AIFF)",
+    "version": "1.2.2",
+    "src": "/opt/cov/src/libsndfile",
+    "build": "/opt/cov/build/libsndfile",
+    "objects": "/sndfile\\.dir/src/",
+    "include": "^src/(aiff|pcm|float32|double64|ulaw|alaw|ima_adpcm|chanmap|chunk)\\.c$",
+    "exclude": "^$"
+  },
+  "libsndfile-au": {
+    "title": "libsndfile (AU)",
+    "version": "1.2.2",
+    "src": "/opt/cov/src/libsndfile",
+    "build": "/opt/cov/build/libsndfile",
+    "objects": "/sndfile\\.dir/src/",
+    "include": "^src/(au|pcm|float32|double64|ulaw|alaw|g72x)\\.c$|^src/(G72x)/",
+    "exclude": "^$"
+  },
+  "libsndfile-caf": {
+    "title": "libsndfile (CAF)",
+    "version": "1.2.2",
+    "src": "/opt/cov/src/libsndfile",
+    "build": "/opt/cov/build/libsndfile",
+    "objects": "/sndfile\\.dir/src/",
+    "include": "^src/(caf|alac|pcm|float32|double64|ulaw|alaw|chanmap|chunk)\\.c$|^src/(ALAC)/",
+    "exclude": "^$"
+  },
+  "libsndfile-voc": {
+    "title": "libsndfile (VOC)",
+    "version": "1.2.2",
+    "src": "/opt/cov/src/libsndfile",
+    "build": "/opt/cov/build/libsndfile",
+    "objects": "/sndfile\\.dir/src/",
+    "include": "^src/(voc|pcm|ulaw|alaw)\\.c$",
+    "exclude": "^$"
+  },
+  "wavpack": {
+    "title": "WavPack (libwavpack)",
+    "version": "5.8.1",
+    "src": "/opt/cov/src/wavpack",
+    "build": "/opt/cov/build/wavpack",
+    "objects": "/wavpack\\.dir/src/",
+    "include": "^src/(open_utils|open_filename|unpack|unpack_utils|unpack_floats|unpack_dsd|unpack_seek|read_words|common_utils|decorr_utils|entropy_utils|tag_utils|tags)\\.c$",
+    "exclude": "^$"
+  },
+  "midicsv": {
+    "title": "midicsv",
+    "version": "1.1",
+    "src": "/opt/cov/src/midicsv",
+    "build": "/opt/cov/src/midicsv",
+    "objects": "^(midicsv|midio)\\.gcno$",
+    "include": "^(midicsv|midio)\\.c$",
+    "exclude": "^$"
   }
 }

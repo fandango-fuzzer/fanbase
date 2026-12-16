@@ -1,0 +1,15 @@
+format: voc
+kind: voc-boundary
+description: 'Same as voc, at the edges: Creative ADPCM of 4, 3 and 2 bits and codec
+  0x200, repeated sound, rates of 3,906 Hz and 1 MHz, silence after the sound, long
+  text, no terminator'
+fanbase: 0.5.0
+fandango: '>=1.3'
+requires: []
+authors:
+- The Fandango Fuzzer Team
+license: Apache-2.0
+extends:
+- voc
+decodes: always
+version: '1.0'

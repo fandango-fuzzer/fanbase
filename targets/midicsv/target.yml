@@ -1,0 +1,6 @@
+title: midicsv
+formats: [mid]
+run: ["midicsv", "{file}", "/dev/null"]   # midicsv: every track and event read into CSV; a header or event it cannot read rejects the file
+needs:
+  commands: [midicsv]
+version: [sh, -c, "dpkg-query -W midicsv | cut -f2"]   # its package's version: the program does not say

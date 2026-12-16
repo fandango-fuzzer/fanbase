@@ -1,0 +1,13 @@
+title: midicsv, built to be measured
+formats: [mid]
+run: ["/opt/cov/bin/midicsv-cov", "{file}"]   # midicsv FILE, to nothing: the program itself counts
+needs:
+  commands: [midicsv-cov]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "midicsv"]
+classify:
+  - match: "(?i)out of memory"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "midicsv"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "midicsv"]
+  seeds: ["/opt/cov/seeds/mid/*"]

@@ -1,0 +1,13 @@
+title: FFmpeg's Matroska demuxer, built to be measured
+formats: [mkv]
+run: ["/opt/cov/bin/ffmpeg-media-harness", "{file}"]
+needs:
+  commands: [ffmpeg-media-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "ffmpeg-mkv"]
+classify:
+  - match: "(?i)too large|exceeds|out of memory|memory limit"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "ffmpeg-mkv"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "ffmpeg-mkv"]
+  seeds: ["/opt/cov/seeds/mkv/*"]

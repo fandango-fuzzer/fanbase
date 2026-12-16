@@ -1,0 +1,13 @@
+title: FFmpeg's Sun AU demuxer and the decoders of its sound, built to be measured
+formats: [au]
+run: ["/opt/cov/bin/ffmpeg-media-harness", "{file}"]
+needs:
+  commands: [ffmpeg-media-harness]      # from the image of coverage/: this target runs there, and nowhere else
+version: ["/opt/cov/bin/versions", "ffmpeg-au"]
+classify:
+  - match: "(?i)too large|exceeds|out of memory|memory limit"
+    as: resource-limit
+coverage:
+  reset: ["/opt/cov/bin/cov-reset", "ffmpeg-au"]
+  snapshot: ["/opt/cov/bin/cov-snapshot", "ffmpeg-au"]
+  seeds: ["/opt/cov/seeds/au/*"]
