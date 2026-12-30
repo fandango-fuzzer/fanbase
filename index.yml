@@ -629,7 +629,7 @@ specs:
 - format: cpio
   kind: cpio
   path: specs/cpio/cpio/cpio.fan
-  sha256: 5f204d9ffa969f48e695e35e7b0a6b98a46bb43d30f1cbd254108543cff4d8d5
+  sha256: 4fe7c800123943fc8f5266e6451f2883aaec2db1128b463d5e50f70371bb1fc8
   description: cpio archives in odc, newc, crc and old binary format, with name and
     file sizes, padding and the crc checksum
   fanbase: 0.5.0
@@ -639,7 +639,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: cpio
   mime: application/x-cpio
   extensions:
@@ -817,7 +817,7 @@ specs:
 - format: flac
   kind: flac
   path: specs/flac/flac/flac.fan
-  sha256: 20edaa8bd0a764775c9f0be69d5b6dd492d32ba41d6b6a7f623bf2452f3693f1
+  sha256: cdf25eff5430ffc9503c0693ac30a8de35e44a1db792622f0f777759197d9504
   description: FLAC with one metadata block of each type and one to three CONSTANT-subframe
     frames; lengths and CRCs are constraints
   fanbase: 0.5.0
@@ -827,7 +827,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: Free Lossless Audio Codec
   mime: audio/flac
   extensions:
