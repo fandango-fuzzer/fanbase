@@ -80,7 +80,7 @@ where <riff_size> == len(bytes(<riff_content>)).to_bytes(4, 'little')
 # 16-byte header (X, Y, W-1, H-1, duration : 24-bit LE each; flags byte) then
 # an embedded image chunk. size ties to the whole payload length.
 <anmf_chunk> ::= b'ANMF' <anmf_size> <anmf_payload>
-where <anmf_size> == len(bytes(<anmf_payload>)).to_bytes(4, 'little')
+where forall <c> in <anmf_chunk>: <c>.<anmf_size> == len(bytes(<c>.<anmf_payload>)).to_bytes(4, 'little')
 
 <anmf_payload> ::= <anmf_header> <anmf_framedata>
 
@@ -94,7 +94,7 @@ where <anmf_size> == len(bytes(<anmf_payload>)).to_bytes(4, 'little')
 # encoding a 64x64 key-frame with first_partition_size = 8; then bitstream
 # body (kept even, >= first_partition_size bytes).
 <vp8_chunk> ::= b'VP8 ' <vp8_size> <vp8_payload>
-where <vp8_size> == len(bytes(<vp8_payload>)).to_bytes(4, 'little')
+where forall <c> in <vp8_chunk>: <c>.<vp8_size> == len(bytes(<c>.<vp8_payload>)).to_bytes(4, 'little')
 
 <vp8_payload> ::= <vp8_header> <vp8_data>
 <vp8_header>  ::= b'\x10\x01\x00\x9d\x01\x2a\x40\x00\x40\x00'
@@ -105,7 +105,7 @@ where <vp8_size> == len(bytes(<vp8_payload>)).to_bytes(4, 'little')
 # | alpha(1) | version(3)  =>  64x64, no alpha, version 0.
 # Body kept so the total payload length stays even.
 <vp8l_chunk> ::= b'VP8L' <vp8l_size> <vp8l_payload>
-where <vp8l_size> == len(bytes(<vp8l_payload>)).to_bytes(4, 'little')
+where forall <c> in <vp8l_chunk>: <c>.<vp8l_size> == len(bytes(<c>.<vp8l_payload>)).to_bytes(4, 'little')
 
 <vp8l_payload> ::= <vp8l_header> <vp8l_data>
 <vp8l_header>  ::= b'\x2f\x3f\xc0\x0f\x00'
@@ -115,7 +115,7 @@ where <vp8l_size> == len(bytes(<vp8l_payload>)).to_bytes(4, 'little')
 # 1 flags byte (Rsv 2 | pre-processing 2 | filtering 2 | compression 2 = 0x00,
 # uncompressed) followed by raw alpha samples; length kept even.
 <alph_chunk> ::= b'ALPH' <alph_size> <alph_payload>
-where <alph_size> == len(bytes(<alph_payload>)).to_bytes(4, 'little')
+where forall <c> in <alph_chunk>: <c>.<alph_size> == len(bytes(<c>.<alph_payload>)).to_bytes(4, 'little')
 
 <alph_payload> ::= b'\x00' <byte> <bpair>{1,8}
 

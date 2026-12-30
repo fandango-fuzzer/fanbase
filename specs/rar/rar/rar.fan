@@ -9,7 +9,9 @@
 # TODO:
 # * One file, stored (method 0x30): no compressed data, no solid archives,
 #   no volumes, comments, recovery records or encryption.
-# * The service blocks are bare headers, with no data area.
+# * The service blocks are bare headers, with no data area. libarchive reads
+#   the new style ones (0x7a) as file headers, and refuses every archive that
+#   has one.
 
 import zlib
 
@@ -84,8 +86,8 @@ where <name_size> == len(bytes(<file_name>)).to_bytes(2, 'little')
 where <file_crc> == (zlib.crc32(bytes(<file_data>)) & 0xffffffff).to_bytes(4, 'little')
 where <fh_crc> == (zlib.crc32(bytes(<fh_body>)) & 0xffff).to_bytes(2, 'little')
 
-where <sb_size> == (len(bytes(<sb_body>)) + 2).to_bytes(2, 'little')
-where <sb_crc>  == (zlib.crc32(bytes(<sb_body>)) & 0xffff).to_bytes(2, 'little')
+where forall <b> in <extra_block>: <b>.<sb_body>.<sb_size> == (len(bytes(<b>.<sb_body>)) + 2).to_bytes(2, 'little')
+where forall <b> in <extra_block>: <b>.<sb_crc>  == (zlib.crc32(bytes(<b>.<sb_body>)) & 0xffff).to_bytes(2, 'little')
 
 where <eb_size> == (len(bytes(<eb_body>)) + 2).to_bytes(2, 'little')
 where <eb_crc>  == (zlib.crc32(bytes(<eb_body>)) & 0xffff).to_bytes(2, 'little')

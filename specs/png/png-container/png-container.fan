@@ -192,8 +192,8 @@ where forall <i> in <image_indexed_8>:
 <idat_data>   ::= <byte>{0,512}
 <idat_crc>    ::= <byte>{4}
 
-where <idat_length> == int.to_bytes(len(bytes(<idat_data>)), 4, 'big')
-where <idat_crc> == int.to_bytes(zlib.crc32(bytes(<idat_type>) + bytes(<idat_data>)) & 0xffffffff, 4, 'big')
+where forall <c> in <idat_chunk>: <c>.<idat_length> == int.to_bytes(len(bytes(<c>.<idat_data>)), 4, 'big')
+where forall <c> in <idat_chunk>: <c>.<idat_crc> == int.to_bytes(zlib.crc32(bytes(<c>.<idat_type>) + bytes(<c>.<idat_data>)) & 0xffffffff, 4, 'big')
 
 # IEND - end marker (critical, always last, zero-length payload)
 
@@ -302,8 +302,8 @@ where <time_crc> == int.to_bytes(zlib.crc32(bytes(<time_type>) + bytes(<time_dat
 <text_value>   ::= rb'[\x01-\xff]{0,100}'
 <text_crc>     ::= <byte>{4}
 
-where <text_length> == int.to_bytes(len(bytes(<text_data>)), 4, 'big')
-where <text_crc> == int.to_bytes(zlib.crc32(bytes(<text_type>) + bytes(<text_data>)) & 0xffffffff, 4, 'big')
+where forall <c> in <text_chunk>: <c>.<text_length> == int.to_bytes(len(bytes(<c>.<text_data>)), 4, 'big')
+where forall <c> in <text_chunk>: <c>.<text_crc> == int.to_bytes(zlib.crc32(bytes(<c>.<text_type>) + bytes(<c>.<text_data>)) & 0xffffffff, 4, 'big')
 
 <ztxt_chunk>      ::= <ztxt_length> <ztxt_type> <ztxt_data> <ztxt_crc>
 <ztxt_length>     ::= <byte>{4}
@@ -313,8 +313,8 @@ where <text_crc> == int.to_bytes(zlib.crc32(bytes(<text_type>) + bytes(<text_dat
 <ztxt_compressed> ::= <byte>{0,100}
 <ztxt_crc>        ::= <byte>{4}
 
-where <ztxt_length> == int.to_bytes(len(bytes(<ztxt_data>)), 4, 'big')
-where <ztxt_crc> == int.to_bytes(zlib.crc32(bytes(<ztxt_type>) + bytes(<ztxt_data>)) & 0xffffffff, 4, 'big')
+where forall <c> in <ztxt_chunk>: <c>.<ztxt_length> == int.to_bytes(len(bytes(<c>.<ztxt_data>)), 4, 'big')
+where forall <c> in <ztxt_chunk>: <c>.<ztxt_crc> == int.to_bytes(zlib.crc32(bytes(<c>.<ztxt_type>) + bytes(<c>.<ztxt_data>)) & 0xffffffff, 4, 'big')
 
 <itxt_chunk>      ::= <itxt_length> <itxt_type> <itxt_data> <itxt_crc>
 <itxt_length>     ::= <byte>{4}
@@ -327,9 +327,9 @@ where <ztxt_crc> == int.to_bytes(zlib.crc32(bytes(<ztxt_type>) + bytes(<ztxt_dat
 <itxt_text>       ::= <byte>{0,100}
 <itxt_crc>        ::= <byte>{4}
 
-where <itxt_length> == int.to_bytes(len(bytes(<itxt_data>)), 4, 'big')
-where <itxt_crc> == int.to_bytes(zlib.crc32(bytes(<itxt_type>) + bytes(<itxt_data>)) & 0xffffffff, 4, 'big')
-where (bytes(<itxt_compflag>) == b'\x00') or (bytes(<itxt_compmethod>) == b'\x00')
+where forall <c> in <itxt_chunk>: <c>.<itxt_length> == int.to_bytes(len(bytes(<c>.<itxt_data>)), 4, 'big')
+where forall <c> in <itxt_chunk>: <c>.<itxt_crc> == int.to_bytes(zlib.crc32(bytes(<c>.<itxt_type>) + bytes(<c>.<itxt_data>)) & 0xffffffff, 4, 'big')
+where forall <c> in <itxt_chunk>: (bytes(<c>.<itxt_data>.<itxt_compflag>) == b'\x00') or (bytes(<c>.<itxt_data>.<itxt_compmethod>) == b'\x00')
 
 # eXIf: a TIFF blob that starts with II or MM for the byte order
 
@@ -355,8 +355,8 @@ where <exif_crc> == int.to_bytes(zlib.crc32(bytes(<exif_type>) + bytes(<exif_dat
 <splt_entry_8>  ::= <byte>{6}
 <splt_crc_8>    ::= <byte>{4}
 
-where <splt_length_8> == int.to_bytes(len(bytes(<splt_data_8>)), 4, 'big')
-where <splt_crc_8> == int.to_bytes(zlib.crc32(bytes(<splt_type_8>) + bytes(<splt_data_8>)) & 0xffffffff, 4, 'big')
+where forall <c> in <splt_chunk_8>: <c>.<splt_length_8> == int.to_bytes(len(bytes(<c>.<splt_data_8>)), 4, 'big')
+where forall <c> in <splt_chunk_8>: <c>.<splt_crc_8> == int.to_bytes(zlib.crc32(bytes(<c>.<splt_type_8>) + bytes(<c>.<splt_data_8>)) & 0xffffffff, 4, 'big')
 
 <splt_chunk_16>  ::= <splt_length_16> <splt_type_16> <splt_data_16> <splt_crc_16>
 <splt_length_16> ::= <byte>{4}
@@ -365,8 +365,8 @@ where <splt_crc_8> == int.to_bytes(zlib.crc32(bytes(<splt_type_8>) + bytes(<splt
 <splt_entry_16>  ::= <byte>{10}
 <splt_crc_16>    ::= <byte>{4}
 
-where <splt_length_16> == int.to_bytes(len(bytes(<splt_data_16>)), 4, 'big')
-where <splt_crc_16> == int.to_bytes(zlib.crc32(bytes(<splt_type_16>) + bytes(<splt_data_16>)) & 0xffffffff, 4, 'big')
+where forall <c> in <splt_chunk_16>: <c>.<splt_length_16> == int.to_bytes(len(bytes(<c>.<splt_data_16>)), 4, 'big')
+where forall <c> in <splt_chunk_16>: <c>.<splt_crc_16> == int.to_bytes(zlib.crc32(bytes(<c>.<splt_type_16>) + bytes(<c>.<splt_data_16>)) & 0xffffffff, 4, 'big')
 
 <splt_name> ::= rb'[\x01-\xff]{1,79}'
 
@@ -452,7 +452,7 @@ where <hist_crc> == int.to_bytes(zlib.crc32(bytes(<hist_type>) + bytes(<hist_dat
 <unknown_data>   ::= <byte>{0,64}
 <unknown_crc>    ::= <byte>{4}
 
-where <unknown_length> == int.to_bytes(len(bytes(<unknown_data>)), 4, 'big')
-where <unknown_crc> == int.to_bytes(zlib.crc32(bytes(<unknown_type>) + bytes(<unknown_data>)) & 0xffffffff, 4, 'big')
+where forall <c> in <unknown_chunk>: <c>.<unknown_length> == int.to_bytes(len(bytes(<c>.<unknown_data>)), 4, 'big')
+where forall <c> in <unknown_chunk>: <c>.<unknown_crc> == int.to_bytes(zlib.crc32(bytes(<c>.<unknown_type>) + bytes(<c>.<unknown_data>)) & 0xffffffff, 4, 'big')
 where all((c in range(65, 91)) or (c in range(97, 123)) for c in bytes(<unknown_type>))
 where (bytes(<unknown_type>)[0] & 0x20) == 0x20

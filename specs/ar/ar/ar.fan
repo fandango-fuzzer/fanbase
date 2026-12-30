@@ -44,18 +44,18 @@
 <mode_field> ::= b'100444  ' | b'100600  ' | b'100644  ' | b'100664  ' | b'100755  ' | b'100775  ';
 
 <size_field> ::= <size_digits> <size_spaces>
-where len(str(<size_digits>)) + len(str(<size_spaces>)) == 10
+where forall <m> in <size_field>: len(str(<m>.<size_digits>)) + len(str(<m>.<size_spaces>)) == 10
 where 0 <= int(str(<size_digits>)) <= 999;
 <size_digits> ::= rb'[0-9]{1,3}';
 <size_spaces> ::= rb' {7,9}';
 
 <short_name_field> ::= <short_name> b'/' <short_name_spaces>
-where len(str(<short_name>)) + 1 + len(str(<short_name_spaces>)) == 16;
+where forall <m> in <short_name_field>: len(str(<m>.<short_name>)) + 1 + len(str(<m>.<short_name_spaces>)) == 16;
 <short_name> ::= rb'[A-Za-z][A-Za-z0-9_.-]{0,13}';
 <short_name_spaces> ::= rb' {1,14}';
 
 <bsd_short_name_field> ::= <bsd_short_name> <bsd_short_name_spaces>
-where len(str(<bsd_short_name>)) + len(str(<bsd_short_name_spaces>)) == 16;
+where forall <m> in <bsd_short_name_field>: len(str(<m>.<bsd_short_name>)) + len(str(<m>.<bsd_short_name_spaces>)) == 16;
 <bsd_short_name> ::= rb'[A-Za-z][A-Za-z0-9_.-]{0,14}';
 <bsd_short_name_spaces> ::= rb' {1,15}';
 
@@ -68,9 +68,9 @@ where len(str(<bsd_short_name>)) + len(str(<bsd_short_name_spaces>)) == 16;
     <short_name_field> <date_field> <uid_field> <gid_field> <mode_field>
     <size_field> <header_trailer> <member_data> <member_pad>
 )
-where int(str(<size_field>)) == len(str(<member_data>))
-where ((len(str(<member_data>)) % 2 == 0 and len(str(<member_pad>)) == 0)
-    or (len(str(<member_data>)) % 2 == 1 and len(str(<member_pad>)) == 1));
+where forall <m> in <posix_member>: int(str(<m>.<size_field>)) == len(str(<m>.<member_data>))
+where forall <m> in <posix_member>: ((len(str(<m>.<member_data>)) % 2 == 0 and len(str(<m>.<member_pad>)) == 0)
+    or (len(str(<m>.<member_data>)) % 2 == 1 and len(str(<m>.<member_pad>)) == 1));
 
 # BSD: names padded with spaces, or #1/N, where the N bytes of the name
 # start the data and are counted in its size
@@ -79,9 +79,9 @@ where ((len(str(<member_data>)) % 2 == 0 and len(str(<member_pad>)) == 0)
     <bsd_short_name_field> <date_field> <uid_field> <gid_field> <mode_field>
     <bsd_short_size_field> <header_trailer> <bsd_short_data> <bsd_short_pad>
 )
-where int(str(<bsd_short_size_field>)) == len(str(<bsd_short_data>))
-where ((len(str(<bsd_short_data>)) % 2 == 0 and len(str(<bsd_short_pad>)) == 0)
-    or (len(str(<bsd_short_data>)) % 2 == 1 and len(str(<bsd_short_pad>)) == 1));
+where forall <m> in <bsd_short_member>: int(str(<m>.<bsd_short_size_field>)) == len(str(<m>.<bsd_short_data>))
+where forall <m> in <bsd_short_member>: ((len(str(<m>.<bsd_short_data>)) % 2 == 0 and len(str(<m>.<bsd_short_pad>)) == 0)
+    or (len(str(<m>.<bsd_short_data>)) % 2 == 1 and len(str(<m>.<bsd_short_pad>)) == 1));
 <bsd_short_size_field> ::= <size_field>;
 <bsd_short_data> ::= <member_data>;
 <bsd_short_pad> ::= <member_pad>;
@@ -92,12 +92,12 @@ where ((len(str(<bsd_short_data>)) % 2 == 0 and len(str(<bsd_short_pad>)) == 0)
     <bsd_extended_size_field> <header_trailer>
     <bsd_extended_name> <bsd_extended_data> <bsd_extended_pad>
 )
-where int(str(<bsd_name_length>)) == len(str(<bsd_extended_name>))
-where int(str(<bsd_extended_size_field>)) == (len(str(<bsd_extended_name>)) + len(str(<bsd_extended_data>)))
-where ((((len(str(<bsd_extended_name>)) + len(str(<bsd_extended_data>))) % 2) == 0
-        and len(str(<bsd_extended_pad>)) == 0)
-    or (((len(str(<bsd_extended_name>)) + len(str(<bsd_extended_data>))) % 2) == 1
-        and len(str(<bsd_extended_pad>)) == 1));
+where forall <m> in <bsd_extended_member>: int(str(<m>.<bsd_name_length>)) == len(str(<m>.<bsd_extended_name>))
+where forall <m> in <bsd_extended_member>: int(str(<m>.<bsd_extended_size_field>)) == (len(str(<m>.<bsd_extended_name>)) + len(str(<m>.<bsd_extended_data>)))
+where forall <m> in <bsd_extended_member>: ((((len(str(<m>.<bsd_extended_name>)) + len(str(<m>.<bsd_extended_data>))) % 2) == 0
+        and len(str(<m>.<bsd_extended_pad>)) == 0)
+    or (((len(str(<m>.<bsd_extended_name>)) + len(str(<m>.<bsd_extended_data>))) % 2) == 1
+        and len(str(<m>.<bsd_extended_pad>)) == 1));
 <bsd_name_length> ::= rb'[1-9][0-9]';
 <bsd_extended_name> ::= rb'[A-Za-z][A-Za-z0-9_.-]{15,19}';
 <bsd_extended_size_field> ::= <size_field>;

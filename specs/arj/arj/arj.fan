@@ -8,9 +8,7 @@
 # bytes by where constraints. All fields are little-endian.
 #
 # TODO:
-# * Every archive has one file: the grammar allows three, but each one adds
-#   two CRCs that depend on each other (the data's, then the header's that
-#   holds it).
+# * Most archives have one file, though the grammar allows three.
 # * The data is stored as it is, whatever method the header names (0 to 4).
 # * The main header's host data is random, and ARJ itself reads it as the
 #   chapters the archive has, so it finds no file in a third or more of them
@@ -96,14 +94,14 @@ where <m_bh_crc> == (zlib.crc32(bytes(<m_basic_header>)) & 0xffffffff).to_bytes(
 <f_ext_data>    ::= <byte>{1,8}
 <f_ext_crc>     ::= <byte>{4}
 
-where <f_first_hdr_size> == (30 + len(bytes(<f_extra>))).to_bytes(1, 'little')
-where <f_bh_size> == len(bytes(<f_basic_header>)).to_bytes(2, 'little')
-where <f_bh_crc> == (zlib.crc32(bytes(<f_basic_header>)) & 0xffffffff).to_bytes(4, 'little')
-where <f_comp_size> == len(bytes(<f_data>)).to_bytes(4, 'little')
-where <f_orig_size> == len(bytes(<f_data>)).to_bytes(4, 'little')
-where <f_file_crc> == (zlib.crc32(bytes(<f_data>)) & 0xffffffff).to_bytes(4, 'little')
-where <f_ext_size> == len(bytes(<f_ext_data>)).to_bytes(2, 'little')
-where <f_ext_crc> == (zlib.crc32(bytes(<f_ext_data>)) & 0xffffffff).to_bytes(4, 'little')
+where forall <e> in <file_entry>: <e>.<f_basic_header>.<f_first_hdr_size> == (30 + len(bytes(<e>.<f_basic_header>.<f_extra>))).to_bytes(1, 'little')
+where forall <e> in <file_entry>: <e>.<f_bh_size> == len(bytes(<e>.<f_basic_header>)).to_bytes(2, 'little')
+where forall <e> in <file_entry>: <e>.<f_bh_crc> == (zlib.crc32(bytes(<e>.<f_basic_header>)) & 0xffffffff).to_bytes(4, 'little')
+where forall <e> in <file_entry>: <e>.<f_basic_header>.<f_comp_size> == len(bytes(<e>.<f_data>)).to_bytes(4, 'little')
+where forall <e> in <file_entry>: <e>.<f_basic_header>.<f_orig_size> == len(bytes(<e>.<f_data>)).to_bytes(4, 'little')
+where forall <e> in <file_entry>: <e>.<f_basic_header>.<f_file_crc> == (zlib.crc32(bytes(<e>.<f_data>)) & 0xffffffff).to_bytes(4, 'little')
+where forall <e> in <f_ext_entry>: <e>.<f_ext_size> == len(bytes(<e>.<f_ext_data>)).to_bytes(2, 'little')
+where forall <e> in <f_ext_entry>: <e>.<f_ext_crc> == (zlib.crc32(bytes(<e>.<f_ext_data>)) & 0xffffffff).to_bytes(4, 'little')
 
 # The end of the archive: the ID and a basic header size of 0
 <end_marker> ::= <magic> b'\x00\x00'

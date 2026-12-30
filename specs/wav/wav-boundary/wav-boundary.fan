@@ -65,7 +65,7 @@ where <smpl_num_loops> == (len(bytes(<smpl_loops>)) // 24).to_bytes(4, 'little')
 where <list_size> == len(b'INFO' + bytes(<info_items>)).to_bytes(4, 'little')
 <info_items> ::= <info_item>{1,6}
 <info_item> ::= <info_id> <info_isize> <info_text>
-where <info_isize> == len(bytes(<info_text>)).to_bytes(4, 'little')
+where forall <e> in <info_item>: <e>.<info_isize> == len(bytes(<e>.<info_text>)).to_bytes(4, 'little')
 <info_id> ::= (
       b'IART' | b'INAM' | b'ICMT' | b'ISFT' | b'IGNR'
     | b'ICRD' | b'ICOP' | b'IPRD' | b'IKEY' | b'IENG'

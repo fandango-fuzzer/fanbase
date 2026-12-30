@@ -73,7 +73,7 @@ specs:
 - format: aac
   kind: aac-boundary
   path: specs/aac/aac-boundary/aac-boundary.fan
-  sha256: 288f16b7e96dbb66c41683941e66de6346cff5c2f0c203f933a8bce6d1608ae8
+  sha256: 40461fad2a22215eabaffa3ad447ca686925260b054483422e1a8c8d9a32f2e4
   description: Same as aac, with values taken from the edges of what the format allows
     (all profiles, sampling indices and channel configurations, CRC-protected frames),
     and ADIF files
@@ -84,7 +84,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: rarely
-  version: '1.0'
+  version: '1.1'
   title: Advanced Audio Coding
   mime: audio/aac
   extensions:
@@ -176,7 +176,7 @@ specs:
 - format: ar
   kind: ar
   path: specs/ar/ar/ar.fan
-  sha256: 5602f9a900ca6ba894fe52110809577c211a924cd4ad65b89e22e77fa24bb2b0
+  sha256: 48d4e876b1cd7e4d97d53dc79f81dd9874140ed3febca0ee6447c47c99259838
   description: Unix ar archives in the System V, BSD, GNU and Microsoft COFF variants,
     with symbol tables, long names, thin and nested archives
   fanbase: 0.5.0
@@ -186,7 +186,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: Unix archive (ar)
   mime: application/x-archive
   extensions:
@@ -224,9 +224,9 @@ specs:
 - format: arj
   kind: arj
   path: specs/arj/arj/arj.fan
-  sha256: 56208774c5e33996c07b7cbacc0bc83a55f35cba5e0f3c5c186268b655fa4cc2
-  description: ARJ archives of a main header and one stored file, with header sizes
-    and CRC-32s and extended headers
+  sha256: 373e0295bec033fac7b37b76dcfa09481b29ce5eb015c798132e5fc8d511dc88
+  description: ARJ archives of a main header and one to three stored files, with header
+    sizes and CRC-32s and extended headers
   fanbase: 0.5.0
   fandango: '>=1.3'
   requires: []
@@ -234,7 +234,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: ARJ
   mime: application/x-arj
   extensions:
@@ -675,7 +675,7 @@ specs:
 - format: cpio
   kind: cpio-boundary
   path: specs/cpio/cpio-boundary/cpio-boundary.fan
-  sha256: 8e9a67055d82f3796834a8d9fedd88a65a31336f586c736fe118069c212acfa1
+  sha256: 56d7942dfb3e2cf319295a2dd5b7d0231387413e558958e519ef6cbc40b2d511
   description: cpio archives in the four formats with field values at their edges
     (every file type and special mode bit, extreme link counts and times)
   fanbase: 0.5.0
@@ -685,7 +685,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: cpio
   mime: application/x-cpio
   extensions:
@@ -840,7 +840,7 @@ specs:
 - format: flac
   kind: flac-boundary
   path: specs/flac/flac-boundary/flac-boundary.fan
-  sha256: 5eb05637e3789779997d45c8061150883c91d74bea53d51fa113a232a7fb5a45
+  sha256: 42bcf1128c3c696edbd87fab2f11213dffd0e5519d40371d0d39293e3e6c0ac7
   description: Same as flac, with values taken from the edges of what the format allows
     (block sizes 16 and 65535, unknown sizes, placeholder seek points, CD cue sheet)
   fanbase: 0.5.0
@@ -850,7 +850,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: Free Lossless Audio Codec
   mime: audio/flac
   extensions:
@@ -935,7 +935,7 @@ specs:
 - format: gif
   kind: gif-minimal
   path: specs/gif/gif-minimal/gif-minimal.fan
-  sha256: f97fdd487efc75e2adf6a4b02e467624887c3b981053d0941e3f0f30bfe89115
+  sha256: bbcb2ae20d93da26f368fe43508fffb97ac34a8b8b6526557c808494cd2e3d9c
   description: 1x1 GIF87a/GIF89a with valid LZW data, covering every extension block
   fanbase: 0.5.0
   fandango: '>=1.3'
@@ -944,7 +944,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: Graphics Interchange Format
   extensions:
   - gif
@@ -984,7 +984,7 @@ specs:
 - format: gz
   kind: gz-boundary
   path: specs/gz/gz-boundary/gz-boundary.fan
-  sha256: 0cd079120323c92f2cbb22224dcfa0a0213f09f81e3b49c76d22f0c0ddbcdb44
+  sha256: e2208550276aa6e79913316317b5dbed068614be9ca7c70be4ed61a5329ef55e
   description: 'Same as gz, at the edges: no data, two stored blocks, sync and full
     flushes, 258-byte matches, long Latin-1 names and comments, several FEXTRA subfields,
     four members, zero bytes after the last'
@@ -997,7 +997,7 @@ specs:
   extends:
   - gz
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: gzip
   mime: application/gzip
   extensions:
@@ -1648,7 +1648,7 @@ specs:
 - format: mp3
   kind: mp3
   path: specs/mp3/mp3/mp3.fan
-  sha256: 686fd83716aee495f75c1ad788cb3c7cdc423fd91fb8d0fe8e1165d0c1caf1f5
+  sha256: 25a860e87879ba452e0780e661c3f5924683b5fbdaee254a392a8db1651d9fcb
   description: ID3v2.3 tag, one MPEG audio frame of each kind (MPEG-1, 2 and 2.5,
     Layers I to III, a CRC-protected frame) with zero bodies, and an ID3v1 tag
   fanbase: 0.5.0
@@ -1658,7 +1658,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: MPEG-1/2 Audio Layer III
   mime: audio/mpeg
   extensions:
@@ -2069,7 +2069,7 @@ specs:
 - format: png
   kind: png-32x32
   path: specs/png/png-32x32/png-32x32.fan
-  sha256: d511f021663d9bbdd7ab25c89c724a97e2fbef4be1fddc4c002765bc8ae251e1
+  sha256: 4a4ad4b70881d92db2211513798c4d92a39b1f7286c173dd319aeda13b1086db
   description: 32x32 RGB PNG with lengths and CRCs written as constraints
   fanbase: 0.5.0
   fandango: '>=1.3'
@@ -2078,7 +2078,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: Portable Network Graphics
   extensions:
   - png
@@ -2138,7 +2138,7 @@ specs:
 - format: png
   kind: png-container
   path: specs/png/png-container/png-container.fan
-  sha256: b5131002fa96fc15016dc7c7963aab9ba9f5803605a4884ebd83cef4bcf939a7
+  sha256: c73bec61d26bf2ce0d45b6f4a62a8c1901b58de9c28c9b2d073c5a5c9473dafb
   description: PNG chunk structure only; image data is arbitrary bytes, so most files
     do not decode
   fanbase: 0.5.0
@@ -2148,7 +2148,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: never
-  version: '1.1'
+  version: '1.2'
   title: Portable Network Graphics
   extensions:
   - png
@@ -2254,7 +2254,7 @@ specs:
 - format: ppm
   kind: ppm-stream-boundary
   path: specs/ppm/ppm-stream-boundary/ppm-stream-boundary.fan
-  sha256: 78d693fddd08d5d19c3b8a0cb0963cc698f2426b4d221440e45fe73d9ccf716f
+  sha256: 2f2384261775f893ab75c15f294c395121ca4e3a22570155646b4c0839f6ca72
   description: Same as ppm-stream, with concatenated P3/P6 images and sample bytes
     taken from the edges of what the format allows
   fanbase: 0.5.0
@@ -2264,7 +2264,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: mostly
-  version: '1.1'
+  version: '1.2'
   title: Portable Pixmap
   extensions:
   - ppm
@@ -2379,7 +2379,7 @@ specs:
 - format: rar
   kind: rar
   path: specs/rar/rar/rar.fan
-  sha256: 5451d5c907918f23bbaad1424d66697246a304c266049d88a30e17da089b3e85
+  sha256: d2599f52afc5671c80be412d311376b4efdf281e25d9e0bb160d0dce8d79a9c7
   description: RAR 4 archives of one stored file, with optional service blocks, every
     header's size and CRC (no compression, volumes or encryption)
   fanbase: 0.5.0
@@ -2389,7 +2389,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: RAR
   mime: application/vnd.rar
   extensions:
@@ -3048,7 +3048,7 @@ specs:
 - format: wav
   kind: wav
   path: specs/wav/wav/wav.fan
-  sha256: 37e0d45350556ed811873fb26eba86d710d97de23fad8797e4139d303f22fc81
+  sha256: bb9367dfa47cbb265c027d9c172d261b9101c6efdf43c3b407a86d9e489eddc4
   description: WAVE with a PCM or float fmt chunk and fact, data, cue, smpl, LIST/INFO,
     bext and JUNK chunks, sizes and counts tied together with constraints
   fanbase: 0.5.0
@@ -3058,7 +3058,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: Waveform Audio File Format
   mime: audio/wav
   extensions:
@@ -3070,7 +3070,7 @@ specs:
 - format: wav
   kind: wav-boundary
   path: specs/wav/wav-boundary/wav-boundary.fan
-  sha256: cde260b52c785116902de4693b1e765d85dfb3cf486afb11a4398d82714638e4
+  sha256: e0bae9092829f8dd470ed433ef159f6cb6b26ceaa8a03408ad515c327974d04a
   description: Same as wav, with values taken from the edges of what the format allows
     (1 Hz to 192 kHz, A-law, mu-law, 18 channels, undefined loop types)
   fanbase: 0.5.0
@@ -3080,7 +3080,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: Waveform Audio File Format
   mime: audio/wav
   extensions:
@@ -3161,7 +3161,7 @@ specs:
 - format: webp
   kind: webp-container
   path: specs/webp/webp-container/webp-container.fan
-  sha256: 5ad64bdc1ca32505f0f62d241dbade085b033c13e76339b383e96bd84527d59e
+  sha256: a344079c9682931b1d0969fe1f1ddc3815051fd8facaa46aac5a37bac3607aaf
   description: WebP RIFF container in all five file shapes; image data is filler,
     so files do not decode
   fanbase: 0.5.0
@@ -3171,7 +3171,7 @@ specs:
   - The Fandango Fuzzer Team
   license: Apache-2.0
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: WebP
   extensions:
   - webp
@@ -3822,7 +3822,7 @@ specs:
 - format: zst
   kind: zst-boundary
   path: specs/zst/zst-boundary/zst-boundary.fan
-  sha256: 9762f841fc48318fea41494a328706aace2c4e57b1451a5dece225e29801d6b9
+  sha256: 96ec2209f85c373f02182f93023fcedd39d983f3a61b7d598053c9c7f604a5d8
   description: 'Same as zst, at the edges: content sizes of two and eight bytes, the
     largest default window, wide dictionary ID fields, an empty Raw block, a 100,000-byte
     RLE block, five blocks, two frames'
@@ -3835,7 +3835,7 @@ specs:
   extends:
   - zst
   decodes: always
-  version: '1.0'
+  version: '1.1'
   title: Zstandard
   mime: application/zstd
   extensions:

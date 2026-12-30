@@ -73,39 +73,39 @@ def adif_hdr_cc() -> bytes:
 
 # LC, MPEG-4, 44.1 kHz, stereo, no CRC.  B1=0xF1 B2=0x50
 <f_lc> ::= b'\xff' b'\xf1' b'\x50' <tail_lc> <payload_lc>
-    where bytes(<tail_lc>) == adts_tail(7 + len(bytes(<payload_lc>)), 2, 0, 0, 0, 0, 0x7FF, 0)
+    where forall <f> in <f_lc>: bytes(<f>.<tail_lc>) == adts_tail(7 + len(bytes(<f>.<payload_lc>)), 2, 0, 0, 0, 0, 0x7FF, 0)
 <tail_lc> ::= <byte>{4}
 <payload_lc> ::= rb'[\x00-\xff]{7,64}'
 
 # Main profile, MPEG-4, 96 kHz (samp_idx 0 = max rate), mono, no CRC.
 # B1=0xF1 B2=0x00
 <f_main> ::= b'\xff' b'\xf1' b'\x00' <tail_main> <payload_main>
-    where bytes(<tail_main>) == adts_tail(7 + len(bytes(<payload_main>)), 1, 0, 0, 0, 0, 0x7FF, 0)
+    where forall <f> in <f_main>: bytes(<f>.<tail_main>) == adts_tail(7 + len(bytes(<f>.<payload_main>)), 1, 0, 0, 0, 0, 0x7FF, 0)
 <tail_main> ::= <byte>{4}
 <payload_main> ::= rb'[\x00-\xff]{7,64}'
 
 # SSR profile (deprecated), 8 kHz (samp_idx 11), mono, no CRC.  B1=0xF1 B2=0xAC
 <f_ssr> ::= b'\xff' b'\xf1' b'\xac' <tail_ssr> <payload_ssr>
-    where bytes(<tail_ssr>) == adts_tail(7 + len(bytes(<payload_ssr>)), 1, 0, 0, 0, 0, 0x555, 0)
+    where forall <f> in <f_ssr>: bytes(<f>.<tail_ssr>) == adts_tail(7 + len(bytes(<f>.<payload_ssr>)), 1, 0, 0, 0, 0, 0x555, 0)
 <tail_ssr> ::= <byte>{4}
 <payload_ssr> ::= rb'[\x00-\xff]{7,64}'
 
 # LTP profile, 7350 Hz (samp_idx 12 = min rate), mono, no CRC.  B1=0xF1 B2=0xF0
 <f_ltp> ::= b'\xff' b'\xf1' b'\xf0' <tail_ltp> <payload_ltp>
-    where bytes(<tail_ltp>) == adts_tail(7 + len(bytes(<payload_ltp>)), 1, 0, 0, 0, 0, 0x7FF, 0)
+    where forall <f> in <f_ltp>: bytes(<f>.<tail_ltp>) == adts_tail(7 + len(bytes(<f>.<payload_ltp>)), 1, 0, 0, 0, 0, 0x7FF, 0)
 <tail_ltp> ::= <byte>{4}
 <payload_ltp> ::= rb'[\x00-\xff]{7,64}'
 
 # LC, MPEG-2 (ID=1), 48 kHz (samp_idx 3), stereo, no CRC.  B1=0xF9 B2=0x4C
 <f_mpeg2> ::= b'\xff' b'\xf9' b'\x4c' <tail_mpeg2> <payload_mpeg2>
-    where bytes(<tail_mpeg2>) == adts_tail(7 + len(bytes(<payload_mpeg2>)), 2, 0, 0, 0, 0, 0x2AA, 0)
+    where forall <f> in <f_mpeg2>: bytes(<f>.<tail_mpeg2>) == adts_tail(7 + len(bytes(<f>.<payload_mpeg2>)), 2, 0, 0, 0, 0, 0x2AA, 0)
 <tail_mpeg2> ::= <byte>{4}
 <payload_mpeg2> ::= rb'[\x00-\xff]{7,64}'
 
 # LC, MPEG-4, 44.1 kHz, stereo, WITH CRC (protection_absent=0, 9-byte header).
 # B1=0xF0 B2=0x50; frame_length counts the 7 header + 2 CRC + payload bytes.
 <f_crc> ::= b'\xff' b'\xf0' b'\x50' <tail_crc> <crc_c> <payload_crc>
-    where bytes(<tail_crc>) == adts_tail(9 + len(bytes(<payload_crc>)), 2, 0, 0, 0, 0, 0x7FF, 0)
+    where forall <f> in <f_crc>: bytes(<f>.<tail_crc>) == adts_tail(9 + len(bytes(<f>.<payload_crc>)), 2, 0, 0, 0, 0, 0x7FF, 0)
 <tail_crc> ::= <byte>{4}
 <crc_c> ::= b'\xff\xff'
 <payload_crc> ::= rb'[\x00-\xff]{7,64}'
@@ -113,7 +113,7 @@ def adif_hdr_cc() -> bytes:
 # LC, MPEG-4, 44.1 kHz, stereo, TWO raw_data_blocks (nblk minus1 = 1), no CRC.
 # B1=0xF1 B2=0x50; larger opaque payload holds both blocks.
 <f_multiblock> ::= b'\xff' b'\xf1' b'\x50' <tail_mb> <payload_mb>
-    where bytes(<tail_mb>) == adts_tail(7 + len(bytes(<payload_mb>)), 2, 0, 0, 0, 0, 0x7FF, 1)
+    where forall <f> in <f_multiblock>: bytes(<f>.<tail_mb>) == adts_tail(7 + len(bytes(<f>.<payload_mb>)), 2, 0, 0, 0, 0, 0x7FF, 1)
 <tail_mb> ::= <byte>{4}
 <payload_mb> ::= rb'[\x00-\xff]{16,80}'
 
@@ -121,21 +121,21 @@ def adif_hdr_cc() -> bytes:
 # original=home=copyright bits all set, buffer_fullness 0 (CBR-full).
 # B1=0xF1 B2=0x5B
 <f_8ch> ::= b'\xff' b'\xf1' b'\x5b' <tail_8ch> <payload_8ch>
-    where bytes(<tail_8ch>) == adts_tail(7 + len(bytes(<payload_8ch>)), 7, 1, 1, 1, 1, 0x000, 0)
+    where forall <f> in <f_8ch>: bytes(<f>.<tail_8ch>) == adts_tail(7 + len(bytes(<f>.<payload_8ch>)), 7, 1, 1, 1, 1, 0x000, 0)
 <tail_8ch> ::= <byte>{4}
 <payload_8ch> ::= rb'[\x00-\xff]{7,64}'
 
 # LC, MPEG-4, 44.1 kHz, channel_configuration 0 (channel layout defined by a
 # PCE inside the payload), no CRC.  B1=0xF1 B2=0x50
 <f_chan0> ::= b'\xff' b'\xf1' b'\x50' <tail_chan0> <payload_chan0>
-    where bytes(<tail_chan0>) == adts_tail(7 + len(bytes(<payload_chan0>)), 0, 0, 0, 0, 0, 0x7FF, 0)
+    where forall <f> in <f_chan0>: bytes(<f>.<tail_chan0>) == adts_tail(7 + len(bytes(<f>.<payload_chan0>)), 0, 0, 0, 0, 0, 0x7FF, 0)
 <tail_chan0> ::= <byte>{4}
 <payload_chan0> ::= rb'[\x00-\xff]{7,64}'
 
 # LC, MPEG-4, RESERVED sampling_frequency_index 13, stereo, no CRC. This is an
 # edge most decoders reject.  B1=0xF1 B2=0x74
 <f_resv> ::= b'\xff' b'\xf1' b'\x74' <tail_resv> <payload_resv>
-    where bytes(<tail_resv>) == adts_tail(7 + len(bytes(<payload_resv>)), 2, 0, 0, 0, 0, 0x7FF, 0)
+    where forall <f> in <f_resv>: bytes(<f>.<tail_resv>) == adts_tail(7 + len(bytes(<f>.<payload_resv>)), 2, 0, 0, 0, 0, 0x7FF, 0)
 <tail_resv> ::= <byte>{4}
 <payload_resv> ::= rb'[\x00-\xff]{7,64}'
 

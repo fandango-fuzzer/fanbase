@@ -59,7 +59,7 @@ where <c4b> == (len(bytes(<smpl_loops>)) // 24).to_bytes(4, 'little')
 where <list_size> == (4 + len(bytes(<info_subs>))).to_bytes(4, 'little')
 <info_subs> ::= <info_sub>{1,6}
 <info_sub> ::= <info_id> <info_size> <info_text>
-where <info_size> == len(bytes(<info_text>)).to_bytes(4, 'little')
+where forall <e> in <info_sub>: <e>.<info_size> == len(bytes(<e>.<info_text>)).to_bytes(4, 'little')
 <info_id> ::= b'IART' | b'INAM' | b'ICMT' | b'ICRD' | b'IGNR' | b'ISFT' | b'IPRD' | b'ICOP' | b'IENG' | b'ISRC' | b'ISBJ' | b'ITCH'
 <info_text> ::= <apair>{1,16} b'\x00\x00'
 
