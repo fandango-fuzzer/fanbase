@@ -182,25 +182,25 @@
 <fnchar> ::= r'[a-zA-Z0-9._+/-]'
 
 # The name size counts the NUL, and the file size is the data's length.
-where str(<odc_namesize>) == format(len(bytes(<odc_name>)), '06o')
-where str(<odc_filesize>) == format(len(bytes(<odc_data>)), '011o')
+where forall <e> in <odc_entry>: str(<e>.<odc_namesize>) == format(len(bytes(<e>.<odc_name>)), '06o')
+where forall <e> in <odc_entry>: str(<e>.<odc_filesize>) == format(len(bytes(<e>.<odc_data>)), '011o')
 
 # newc: the sizes in hexadecimal, check 0, and the padding
-where str(<nc_namesize>) == format(len(bytes(<nc_name>)), '08X')
-where str(<nc_filesize>) == format(len(bytes(<nc_data>)), '08X')
+where forall <e> in <nc_entry>: str(<e>.<nc_namesize>) == format(len(bytes(<e>.<nc_name>)), '08X')
+where forall <e> in <nc_entry>: str(<e>.<nc_filesize>) == format(len(bytes(<e>.<nc_data>)), '08X')
 where str(<nc_check>) == "00000000"
-where bytes(<nc_npad>) == b'\x00' * ((4 - (110 + len(bytes(<nc_name>))) % 4) % 4)
-where bytes(<nc_dpad>) == b'\x00' * ((4 - len(bytes(<nc_data>)) % 4) % 4)
+where forall <e> in <nc_entry>: bytes(<e>.<nc_npad>) == b'\x00' * ((4 - (110 + len(bytes(<e>.<nc_name>))) % 4) % 4)
+where forall <e> in <nc_entry>: bytes(<e>.<nc_dpad>) == b'\x00' * ((4 - len(bytes(<e>.<nc_data>)) % 4) % 4)
 
 # crc: the same, and check is the sum of the data bytes modulo 2^32
-where str(<cc_namesize>) == format(len(bytes(<cc_name>)), '08X')
-where str(<cc_filesize>) == format(len(bytes(<cc_data>)), '08X')
-where str(<cc_check>) == format(sum(bytes(<cc_data>)) % (2**32), '08X')
-where bytes(<cc_npad>) == b'\x00' * ((4 - (110 + len(bytes(<cc_name>))) % 4) % 4)
-where bytes(<cc_dpad>) == b'\x00' * ((4 - len(bytes(<cc_data>)) % 4) % 4)
+where forall <e> in <cc_entry>: str(<e>.<cc_namesize>) == format(len(bytes(<e>.<cc_name>)), '08X')
+where forall <e> in <cc_entry>: str(<e>.<cc_filesize>) == format(len(bytes(<e>.<cc_data>)), '08X')
+where forall <e> in <cc_entry>: str(<e>.<cc_check>) == format(sum(bytes(<e>.<cc_data>)) % (2**32), '08X')
+where forall <e> in <cc_entry>: bytes(<e>.<cc_npad>) == b'\x00' * ((4 - (110 + len(bytes(<e>.<cc_name>))) % 4) % 4)
+where forall <e> in <cc_entry>: bytes(<e>.<cc_dpad>) == b'\x00' * ((4 - len(bytes(<e>.<cc_data>)) % 4) % 4)
 
 # Old binary: the sizes, the file size high half first, and the padding
-where bytes(<bin_namesize>) == (len(bytes(<bin_name>))).to_bytes(2, 'little')
-where bytes(<bin_filesize>) == ((len(bytes(<bin_data>)) >> 16) & 0xffff).to_bytes(2, 'little') + (len(bytes(<bin_data>)) & 0xffff).to_bytes(2, 'little')
-where bytes(<bin_npad>) == b'\x00' * (len(bytes(<bin_name>)) % 2)
-where bytes(<bin_dpad>) == b'\x00' * (len(bytes(<bin_data>)) % 2)
+where forall <e> in <bin_entry>: bytes(<e>.<bin_namesize>) == (len(bytes(<e>.<bin_name>))).to_bytes(2, 'little')
+where forall <e> in <bin_entry>: bytes(<e>.<bin_filesize>) == ((len(bytes(<e>.<bin_data>)) >> 16) & 0xffff).to_bytes(2, 'little') + (len(bytes(<e>.<bin_data>)) & 0xffff).to_bytes(2, 'little')
+where forall <e> in <bin_entry>: bytes(<e>.<bin_npad>) == b'\x00' * (len(bytes(<e>.<bin_name>)) % 2)
+where forall <e> in <bin_entry>: bytes(<e>.<bin_dpad>) == b'\x00' * (len(bytes(<e>.<bin_data>)) % 2)

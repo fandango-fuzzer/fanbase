@@ -115,7 +115,7 @@ where <id3_size> == bytes([ (len(bytes(<id3_body>)) >> 21) & 0x7f, \
 <id3_fcontent> ::= b'\x00' <id3_ftext>
 <id3_ftext> ::= r'[ -~]{1,24}'
 <id3_fsize> ::= <byte>{4}
-where <id3_fsize> == len(bytes(<id3_fcontent>)).to_bytes(4, 'big')
+where forall <f> in <id3_frame>: <f>.<id3_fsize> == len(bytes(<f>.<id3_fcontent>)).to_bytes(4, 'big')
 
 # ID3v1 tag, 128 bytes: "TAG", title, artist and album (30 each), year (4),
 # comment (30), genre (1)

@@ -70,15 +70,15 @@ where <ihdr_crc> == crc32_bytes( \
     <text_crc>
 
 <text_length> ::= <byte>{4}
-where <text_length> == int_to_be_bytes(len(bytes(<text_data>)))
+where forall <c> in <text_chunk>: <c>.<text_length> == int_to_be_bytes(len(bytes(<c>.<text_data>)))
 
 <text_type> ::= b"tEXt"
 
 <text_data> ::= <byte>{TEXT_LENGTH} := generate_ascii_text(TEXT_LENGTH)
 
 <text_crc> ::= <byte>{4}
-where <text_crc> == crc32_bytes( \
-    bytes(<text_type>) + bytes(<text_data>) \
+where forall <c> in <text_chunk>: <c>.<text_crc> == crc32_bytes( \
+    bytes(<c>.<text_type>) + bytes(<c>.<text_data>) \
 )
 
 <idat_chunk> ::= \
@@ -88,15 +88,15 @@ where <text_crc> == crc32_bytes( \
     <idat_crc>
 
 <idat_length> ::= <byte>{4}
-where <idat_length> == int_to_be_bytes(len(bytes(<idat_data>)))
+where forall <c> in <idat_chunk>: <c>.<idat_length> == int_to_be_bytes(len(bytes(<c>.<idat_data>)))
 
 <idat_type> ::= b"IDAT"
 
 <idat_data> ::= <byte>* := generate_idat_data(IMAGE_WIDTH, IMAGE_HEIGHT)
 
 <idat_crc> ::= <byte>{4}
-where <idat_crc> == crc32_bytes( \
-    bytes(<idat_type>) + bytes(<idat_data>) \
+where forall <c> in <idat_chunk>: <c>.<idat_crc> == crc32_bytes( \
+    bytes(<c>.<idat_type>) + bytes(<c>.<idat_data>) \
 )
 
 <iend_chunk> ::= \

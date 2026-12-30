@@ -15,7 +15,7 @@
 <p3_tall> ::= "P3" <sep> "1" <sep> "8" <sep> "255" <sep> <sample255> (<sep> <sample255>){23} <trailing>?
 <p3_deep> ::= "P3" <sep> "3" <sep> "2" <sep> "65535" <sep> <sample65535> (<sep> <sample65535>){17} <trailing>?
 <p3_dynamic_1x1> ::= "P3" <sep> "1" <sep> "1" <sep> <dynamic_maxval> <sep> <dynamic_red> <sep> <dynamic_green> <sep> <dynamic_blue> <trailing>?
-where int(<dynamic_red>) <= int(<dynamic_maxval>) and int(<dynamic_green>) <= int(<dynamic_maxval>) and int(<dynamic_blue>) <= int(<dynamic_maxval>)
+where forall <i> in <p3_dynamic_1x1>: int(<i>.<dynamic_red>) <= int(<i>.<dynamic_maxval>) and int(<i>.<dynamic_green>) <= int(<i>.<dynamic_maxval>) and int(<i>.<dynamic_blue>) <= int(<i>.<dynamic_maxval>)
 
 <dynamic_maxval> ::= <decimal5>
 where 1 <= int(<decimal5>) <= 65535

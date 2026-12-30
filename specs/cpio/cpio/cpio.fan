@@ -8,7 +8,6 @@
 # tied to the bytes by where constraints.
 #
 # TODO:
-# * Almost every archive has a single entry.
 # * Directories, devices and FIFOs have data like regular files, and every
 #   entry has device numbers. 7-Zip refuses directories and FIFOs with data,
 #   and before version 25.00 device numbers on an entry that is not a device
@@ -33,10 +32,12 @@
 <odc_fs>    ::= r'[0-7]{11}'
 <odc_fname> ::= <fnchar>{1,8}
 <odc_data>  ::= <byte>{0,16}
-where str(<odc_ns>) == format(len(bytes(<odc_fname>)) + 1, '06o')
-where str(<odc_fs>) == format(len(bytes(<odc_data>)), '011o')
+where forall <e> in <odc_entry>: str(<e>.<odc_ns>) == format(len(bytes(<e>.<odc_fname>)) + 1, '06o')
+where forall <e> in <odc_entry>: str(<e>.<odc_fs>) == format(len(bytes(<e>.<odc_data>)), '011o')
 
-<odc_trailer> ::= "070707" <o6> <o6> <o6> <o6> <o6> <o6> <o6> <o11> \
+# The mode of the trailer is 0, as in the newc and crc formats: libarchive
+# refuses a trailer with the mode of a symbolic link
+<odc_trailer> ::= "070707" <o6> <o6> "000000" <o6> <o6> <o6> <o6> <o11> \
                   "000013" "00000000000" "TRAILER!!!" <nul>
 
 # New ASCII (newc): a 110-byte header of hexadecimal fields, the check field
@@ -53,10 +54,10 @@ where str(<odc_fs>) == format(len(bytes(<odc_data>)), '011o')
 <nc_data>  ::= <byte>{0,16}
 <nc_npad>  ::= <nul>{0,3}
 <nc_dpad>  ::= <nul>{0,3}
-where str(<nc_ns>) == format(len(bytes(<nc_fname>)) + 1, '08X')
-where str(<nc_fs>) == format(len(bytes(<nc_data>)), '08X')
-where bytes(<nc_npad>) == b'\x00' * ((4 - (110 + len(bytes(<nc_fname>)) + 1) % 4) % 4)
-where bytes(<nc_dpad>) == b'\x00' * ((4 - len(bytes(<nc_data>)) % 4) % 4)
+where forall <e> in <newc_entry>: str(<e>.<nc_ns>) == format(len(bytes(<e>.<nc_fname>)) + 1, '08X')
+where forall <e> in <newc_entry>: str(<e>.<nc_fs>) == format(len(bytes(<e>.<nc_data>)), '08X')
+where forall <e> in <newc_entry>: bytes(<e>.<nc_npad>) == b'\x00' * ((4 - (110 + len(bytes(<e>.<nc_fname>)) + 1) % 4) % 4)
+where forall <e> in <newc_entry>: bytes(<e>.<nc_dpad>) == b'\x00' * ((4 - len(bytes(<e>.<nc_data>)) % 4) % 4)
 
 <newc_trailer> ::= "070701" <h8> "00000000" <h8> <h8> <h8> <h8> "00000000" \
                    <h8> <h8> <h8> <h8> "0000000B" "00000000" \
@@ -77,11 +78,11 @@ where bytes(<nc_dpad>) == b'\x00' * ((4 - len(bytes(<nc_data>)) % 4) % 4)
 <cc_data>  ::= <byte>{0,16}
 <cc_npad>  ::= <nul>{0,3}
 <cc_dpad>  ::= <nul>{0,3}
-where str(<cc_ns>) == format(len(bytes(<cc_fname>)) + 1, '08X')
-where str(<cc_fs>) == format(len(bytes(<cc_data>)), '08X')
-where str(<cc_chk>) == format(sum(bytes(<cc_data>)) % (2 ** 32), '08X')
-where bytes(<cc_npad>) == b'\x00' * ((4 - (110 + len(bytes(<cc_fname>)) + 1) % 4) % 4)
-where bytes(<cc_dpad>) == b'\x00' * ((4 - len(bytes(<cc_data>)) % 4) % 4)
+where forall <e> in <crc_entry>: str(<e>.<cc_ns>) == format(len(bytes(<e>.<cc_fname>)) + 1, '08X')
+where forall <e> in <crc_entry>: str(<e>.<cc_fs>) == format(len(bytes(<e>.<cc_data>)), '08X')
+where forall <e> in <crc_entry>: str(<e>.<cc_chk>) == format(sum(bytes(<e>.<cc_data>)) % (2 ** 32), '08X')
+where forall <e> in <crc_entry>: bytes(<e>.<cc_npad>) == b'\x00' * ((4 - (110 + len(bytes(<e>.<cc_fname>)) + 1) % 4) % 4)
+where forall <e> in <crc_entry>: bytes(<e>.<cc_dpad>) == b'\x00' * ((4 - len(bytes(<e>.<cc_data>)) % 4) % 4)
 
 <crc_trailer> ::= "070702" <h8> "00000000" <h8> <h8> <h8> <h8> "00000000" \
                   <h8> <h8> <h8> <h8> "0000000B" "00000000" \
@@ -104,11 +105,11 @@ where bytes(<cc_dpad>) == b'\x00' * ((4 - len(bytes(<cc_data>)) % 4) % 4)
 <bin_npad> ::= <nul>{0,1}
 <bin_dpad> ::= <nul>{0,1}
 where bytes(<bin_mode>) == (0o100644).to_bytes(2, 'little')
-where bytes(<bin_ns>) == (len(bytes(<bin_fname>)) + 1).to_bytes(2, 'little')
-where bytes(<bin_fs>) == (((len(bytes(<bin_data>)) >> 16) & 0xFFFF).to_bytes(2, 'little')
-                          + (len(bytes(<bin_data>)) & 0xFFFF).to_bytes(2, 'little'))
-where bytes(<bin_npad>) == b'\x00' * ((len(bytes(<bin_fname>)) + 1) % 2)
-where bytes(<bin_dpad>) == b'\x00' * (len(bytes(<bin_data>)) % 2)
+where forall <e> in <bin_entry>: bytes(<e>.<bin_ns>) == (len(bytes(<e>.<bin_fname>)) + 1).to_bytes(2, 'little')
+where forall <e> in <bin_entry>: bytes(<e>.<bin_fs>) == (((len(bytes(<e>.<bin_data>)) >> 16) & 0xFFFF).to_bytes(2, 'little')
+                          + (len(bytes(<e>.<bin_data>)) & 0xFFFF).to_bytes(2, 'little'))
+where forall <e> in <bin_entry>: bytes(<e>.<bin_npad>) == b'\x00' * ((len(bytes(<e>.<bin_fname>)) + 1) % 2)
+where forall <e> in <bin_entry>: bytes(<e>.<bin_dpad>) == b'\x00' * (len(bytes(<e>.<bin_data>)) % 2)
 
 <bin_trailer> ::= b'\xc7\x71' <s2> <s2> <s2> <s2> <s2> <s2> <s2> <s4> \
                   b'\x0b\x00' b'\x00\x00\x00\x00' "TRAILER!!!" <nul> <nul>

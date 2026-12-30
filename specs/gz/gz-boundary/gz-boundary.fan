@@ -117,7 +117,7 @@ def make_edge_deflate(seed, kind):
 <xlen_x> ::= <byte>{2}
 <extra_x> ::= <subfield>{2,6}
 <subfield> ::= <si1> <si2> <sublen> <subdata>
-    where bytes(<sublen>) == u16le(len(bytes(<subdata>)))
+    where forall <s> in <subfield>: bytes(<s>.<sublen>) == u16le(len(bytes(<s>.<subdata>)))
 <si1> ::= rb'[\x41-\x5a\x61-\x7a]'
 <si2> ::= rb'[\x01-\xff]'
 <sublen> ::= <byte>{2}

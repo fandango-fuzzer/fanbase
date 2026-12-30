@@ -66,7 +66,7 @@ where int.from_bytes(bytes(<image_height>), "little") == 1
 # Image packed byte: bit 7 = local-table flag; bit 6 = interlace; bit 5 = sort;
 # bits 4..3 are reserved zero; bits 2..0 = local-table size exponent minus one.
 <image_with_local_table> ::= <local_table_packed> <local_color_table> <lzw_image_data>
-where len(bytes(<local_color_table>)) == 3 * (2 ** ((bytes(<local_table_packed>)[0] & 7) + 1))
+where forall <b> in <image_with_local_table>: len(bytes(<b>.<local_color_table>)) == 3 * (2 ** ((bytes(<b>.<local_table_packed>)[0] & 7) + 1))
 <local_table_packed> ::= <byte>
 where (bytes(<local_table_packed>)[0] & 152) == 128
 <image_without_local_table> ::= <no_local_table_packed> <lzw_image_data>
@@ -97,7 +97,7 @@ where (bytes(<graphic_control_packed>)[0] & 224) == 0 and ((bytes(<graphic_contr
 # Comment Extension: a sequence of 1..255-byte sub-blocks, then terminator.
 <comment_extension> ::= b"\x21" <octet_fe> <comment_data_sub_block>* b"\x00"
 <comment_data_sub_block> ::= <comment_block_size> <comment_block_data>
-where bytes(<comment_block_size>)[0] == len(bytes(<comment_block_data>))
+where forall <b> in <comment_data_sub_block>: bytes(<b>.<comment_block_size>)[0] == len(bytes(<b>.<comment_block_data>))
 <comment_block_size> ::= <nonzero_byte>
 <comment_block_data> ::= <byte>{1,255}
 
@@ -118,7 +118,7 @@ where int.from_bytes(bytes(<text_grid_height>), "little") == 1
 <text_foreground_color_index> ::= <byte>
 <text_background_color_index> ::= <byte>
 <plain_text_data_sub_block> ::= <plain_text_block_size> <plain_text_block_data>
-where bytes(<plain_text_block_size>)[0] == len(bytes(<plain_text_block_data>))
+where forall <b> in <plain_text_data_sub_block>: bytes(<b>.<plain_text_block_size>)[0] == len(bytes(<b>.<plain_text_block_data>))
 <plain_text_block_size> ::= <nonzero_byte>
 <plain_text_block_data> ::= <byte>{1,255}
 
@@ -130,7 +130,7 @@ where len(bytes(<application_identifier>)) == 8
 <application_authentication_code> ::= <byte>{3}
 where len(bytes(<application_authentication_code>)) == 3
 <application_data_sub_block> ::= <application_block_size> <application_block_data>
-where bytes(<application_block_size>)[0] == len(bytes(<application_block_data>))
+where forall <b> in <application_data_sub_block>: bytes(<b>.<application_block_size>)[0] == len(bytes(<b>.<application_block_data>))
 <application_block_size> ::= <nonzero_byte>
 <application_block_data> ::= <byte>{1,255}
 

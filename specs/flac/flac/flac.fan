@@ -224,8 +224,8 @@ where <pic_datalen_l> == len(bytes(<pic_data_l>)).to_bytes(4, 'big')
 <constant_sample> ::= <byte>
 <frame_crc16> ::= <byte>{2}
 
-where <frame_crc8> == flac_crc8(bytes(<frame_header>))
-where <frame_crc16> == flac_crc16(bytes(<frame>)[:-2])
+where forall <f> in <frame>: <f>.<frame_crc8> == flac_crc8(bytes(<f>.<frame_header>))
+where forall <f> in <frame>: <f>.<frame_crc16> == flac_crc16(bytes(<f>)[:-2])
 
 # bytes and checksums
 <byte> ::= rb'[\x00-\xff]'

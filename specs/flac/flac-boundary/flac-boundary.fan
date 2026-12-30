@@ -144,8 +144,8 @@ where <pic_desc_len> == len(bytes(<pic_desc>)).to_bytes(4, 'big')
 where <pic_data_len> == len(bytes(<pic_data>)).to_bytes(4, 'big')
 
 # CRC-8 of the frame header, CRC-16 of the frame
-where <frame_crc8> == flac_crc8(bytes(<frame_header>)).to_bytes(1, 'big')
-where <frame_crc16> == flac_crc16(bytes(<frame>)[:-2]).to_bytes(2, 'big')
+where forall <f> in <frame>: <f>.<frame_crc8> == flac_crc8(bytes(<f>.<frame_header>)).to_bytes(1, 'big')
+where forall <f> in <frame>: <f>.<frame_crc16> == flac_crc16(bytes(<f>)[:-2]).to_bytes(2, 'big')
 
 def flac_crc8(data: bytes) -> int:
     crc = 0
