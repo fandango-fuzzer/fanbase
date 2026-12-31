@@ -7,8 +7,8 @@
 # TODO:
 # * Pages come from helpers (:= make_*()), not from grammar rules: rewrite
 #   them as rules and constraints.
-# * The Vorbis and Theora setup headers, the FLAC STREAMINFO fields and all
-#   audio packets are random bytes, so only some Opus and Speex files decode.
+# * The Theora setup header, some FLAC STREAMINFO fields and all audio packets
+#   are random bytes, so the headers can be read but few files decode.
 
 import random
 
@@ -82,8 +82,45 @@ def make_vorbis_comment():
     return _header_page(b'\x03vorbis' + _vc(_VENDOR, _TAGS) + b'\x01', False)
 
 def make_vorbis_setup():
-    # random bytes where the codebooks would be
-    return _header_page(b'\x05vorbis' + _rb(random.randint(40, 200)) + b'\x01', False)
+    return _header_page(b'\x05vorbis' + _vorbis_setup(), False)
+
+def _bits(fields):
+    # (value, width) fields, packed from the lowest bit of the first byte up
+    packed = width = 0
+    for value, bits in fields:
+        packed |= value << width
+        width += bits
+    return packed.to_bytes((width + 7) // 8, 'little')
+
+def _vorbis_setup():
+    # Vorbis I, 4.2.4: two codebooks, a floor, a residue, a mapping, and a mode
+    # for each block size. Every code of a codebook has the same length, so
+    # that its Huffman tree is complete.
+    def codebook(dims, bits):
+        return [(0x564342, 24), (dims, 16), (1 << bits, 24), (0, 1), (0, 1)] + [(bits - 1, 5)] * (1 << bits)
+    f = [(2 - 1, 8)]
+    # codebook 0: numbers, for the floor and the classes of the residue
+    f += codebook(1, random.randint(2, 6)) + [(0, 4)]
+    # codebook 1: vectors for the residue, made from a table (lookup type 1)
+    dims, bits = random.choice([1, 2, 4]), random.randint(4, 6)
+    size = max(n for n in range(1, 65) if n ** dims <= 1 << bits)
+    f += codebook(dims, bits) + [(1, 4)]
+    f += [(1 << 31 | 788 << 21 | random.randint(1, 8), 32), (788 << 21 | 1, 32)]  # from -1 to -8, in steps of 1
+    f += [(4 - 1, 4), (random.randint(0, 1), 1)] + [(random.randrange(16), 4) for _ in range(size)]
+    f += [(1 - 1, 6), (0, 16)]                             # time domain transforms: a placeholder
+    # floor 1: one class of partitions, whose points are all at different places
+    parts, dims = random.randint(1, 4), random.randint(1, 4)
+    f += [(1 - 1, 6), (1, 16), (parts, 5)] + [(0, 4)] * parts
+    f += [(dims - 1, 3), (0, 2), (0 + 1, 8), (random.randrange(4), 2), (10, 4)]
+    f += [(x, 10) for x in random.sample(range(1, 1 << 10), parts * dims)]
+    # residue 0, 1 or 2: up to four classes, each with its passes
+    passes = [random.randrange(8) for _ in range(random.randint(1, 4))]
+    f += [(1 - 1, 6), (random.randrange(3), 16), (0, 24), (128, 24), (random.choice([8, 16, 32]) - 1, 24)]
+    f += [(len(passes) - 1, 6), (0, 8)] + [(p, 4) for p in passes]
+    f += [(1, 8)] * sum(bin(p).count('1') for p in passes)
+    f += [(1 - 1, 6), (0, 16), (0, 1), (0, 1), (0, 2), (0, 8), (0, 8), (0, 8)]  # mapping: no submaps, no coupling
+    f += [(2 - 1, 6)] + [(0, 1), (0, 16), (0, 16), (0, 8)] + [(1, 1), (0, 16), (0, 16), (0, 8)]
+    return _bits(f + [(1, 1)])                             # framing flag
 
 def make_opus_id():
     _reset("opus")

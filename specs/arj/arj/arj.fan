@@ -9,7 +9,7 @@
 #
 # TODO:
 # * Most archives have one file, though the grammar allows three.
-# * The data is stored as it is, whatever method the header names (0 to 4).
+# * Every file is stored (method 0): methods 1 to 4 need an encoder.
 # * The main header's host data is random, and ARJ itself reads it as the
 #   chapters the archive has, so it finds no file in a third or more of them
 #   (7-Zip and The Unarchiver read them all).
@@ -70,7 +70,7 @@ where <m_bh_crc> == (zlib.crc32(bytes(<m_basic_header>)) & 0xffffffff).to_bytes(
 <f_min_ver>        ::= rb'[\x01-\x0b]'
 <f_host_os>        ::= rb'[\x00-\x0b]'
 <f_flags>          ::= b'\x00' | b'\x10'
-<f_method>         ::= rb'[\x00-\x04]'
+<f_method>         ::= b'\x00'
 <f_file_type>      ::= b'\x00' | b'\x01'
 <f_reserved>       ::= b'\x00'
 <f_date_time>      ::= <byte>{4}

@@ -55,8 +55,10 @@
                | rb'\x0c' | rb'\x1c' | rb'\x1d' | rb'\xe5' | <byte>
 <delay>      ::= <u16le>
 
-# Comment Extension: framed sub-blocks + terminator (helper frames).
-<comment_ext> ::= rb'\x21\xfe' <sub_stream>
+# Comment Extension: framed sub-blocks + terminator (helper frames), with at
+# least one sub-block, since not every reader takes a comment without any.
+<comment_ext>  ::= rb'\x21\xfe' <comment_data>
+<comment_data> ::= <byte>+ := build_sub_stream(1)
 
 # Plain Text Extension (89a, widely unimplemented): 12-byte grid params
 # then a framed text sub-block stream.
@@ -194,8 +196,8 @@ def build_image_data(iw, ih, ncolors):
     comp = _gif_lzw(pixels, min_code)
     return bytes([min_code]) + _frame(comp)
 
-def build_sub_stream():
-    length = random.choice([0, 1, 3, 254, 255, 256, 300, 510])
+def build_sub_stream(least=0):
+    length = random.choice([n for n in [0, 1, 3, 254, 255, 256, 300, 510] if n >= least])
     payload = bytes(random.getrandbits(8) for _ in range(length))
     return _frame(payload)
 
