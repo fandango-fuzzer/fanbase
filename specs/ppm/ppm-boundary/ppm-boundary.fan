@@ -1,6 +1,7 @@
 # Same as ppm, with values taken from the edges of what the format allows:
 # maxval 1, 255, 256 and 65535; leading-zero dimensions; comment lines woven
-# through the header; every whitespace flavour including VT and FF.
+# through the header; every whitespace flavour including VT and FF. The raster
+# has <height> rows of <width> pixels.
 
 <start> ::= <p6_1> | <p6_255> | <p6_256> | <p6_65535> | <p3_255> | <p3_65535>
 
@@ -25,25 +26,22 @@
 <sws> ::= " " | "\t" | "\n" | "\r"
 
 # P6 raster bytes (comment/whitespace-free binary blob).
-<ras8>  ::= <b>+
-<ras16> ::= <b>+
+<ras8>    ::= <row8>{int(<height>)}
+<row8>    ::= <pixel8>{int(<width>)}
+<pixel8>  ::= <b>{3}
+<ras16>   ::= <row16>{int(<height>)}
+<row16>   ::= <pixel16>{int(<width>)}
+<pixel16> ::= <b>{6}
 <b> ::= rb'[\x00-\xff]'
 
-# P3 raster: numeric samples with whitespace separators (no comments here so
-# the token count stays exact). s255 regex is bounded to 0..255.
-<p3r255>   ::= <s255r>
-<s255r>    ::= <s255> <nws> <s255r> | <s255> <nws>
+# P3 raster: numeric samples, each with whitespace after it and none above
+# MAXVAL (no comments here).
+<p3r255>   ::= <row255>{int(<height>)}
+<row255>   ::= <pixel255>{int(<width>)}
+<pixel255> ::= (<s255> <nws>){3}
 <s255>     ::= r'([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])'
-<p3r65535> ::= <s16r>
-<s16r>     ::= <s16> <nws> <s16r> | <s16> <nws>
-<s16>      ::= r'[0-9]{1,5}'
-<nws> ::= " " | "\t" | "\n" | "\r\n"
-
-# cross-field constraints
-# P6: emitted byte length == WIDTH*HEIGHT*3*bytes_per_sample.
-where len(bytes(<ras8>))  == int(str(<width>)) * int(str(<height>)) * 3
-where len(bytes(<ras16>)) == int(str(<width>)) * int(str(<height>)) * 3 * 2
-# P3: numeric-token count == WIDTH*HEIGHT*3, and every sample <= MAXVAL.
-where len(str(<p3r255>).split())   == int(str(<width>)) * int(str(<height>)) * 3
-where len(str(<p3r65535>).split()) == int(str(<width>)) * int(str(<height>)) * 3
-where all(int(t) <= 65535 for t in str(<p3r65535>).split())
+<p3r65535>   ::= <row65535>{int(<height>)}
+<row65535>   ::= <pixel65535>{int(<width>)}
+<pixel65535> ::= (<s16> <nws>){3}
+<s16>        ::= r'([0-9]{1,4}|[0-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])'
+<nws>        ::= " " | "\t" | "\n" | "\r\n"

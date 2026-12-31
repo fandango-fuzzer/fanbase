@@ -64,13 +64,20 @@ where <riff_size> == len(bytes(<riff_content>)).to_bytes(4, 'little')
                     b'\x2c\x00\x00\x00\x3f\x00\x00\x3f\x00\x00'
 
 # Extended file format - animated.
-# VP8X flags = ICC(0x20) | Exif(0x08) | XMP(0x04) | Animation(0x02) = 0x2E.
+# VP8X flags = ICC(0x20) | Exif(0x08) | XMP(0x04) | Animation(0x02) = 0x2E,
+# and Alpha(0x10) = 0x3E if any frame has an alpha chunk.
 # 1..3 animation frames, each carrying an alpha chunk + a lossy image.
 <animated> ::= <vp8x_anim> <iccp_chunk> <anim_chunk> <anmf_chunk>{1,3} \
                <exif_chunk> <xmp_chunk>
 
-<vp8x_anim> ::= b'VP8X' b'\x0a\x00\x00\x00' \
-                b'\x2e\x00\x00\x00\x3f\x00\x00\x3f\x00\x00'
+<vp8x_anim>  ::= b'VP8X' b'\x0a\x00\x00\x00' <anim_flags> \
+                 b'\x00\x00\x00\x3f\x00\x00\x3f\x00\x00'
+<anim_flags> ::= b'\x2e' | b'\x3e'
+
+def has_alpha(tree):
+    return str(tree.symbol) == '<alph_chunk>' or any(has_alpha(c) for c in tree.children)
+
+where forall <a> in <animated>: <a>.<vp8x_anim>.<anim_flags> == (b'\x3e' if has_alpha(<a>) else b'\x2e')
 
 # 'ANIM' global animation parameters (fixed 6-byte payload)
 # Background colour (BGRA, 4 bytes) + loop count (u16 LE).

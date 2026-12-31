@@ -18,9 +18,9 @@
 <body87_gct256> ::= <screen87_gct256> <image87_active_large>{1,3} <trailer>
 
 <body89_no_gct> ::= <screen_no_gct> <general_extension>{0,3} <controlled_image_local> (<general_extension>{0,2} <controlled_image_local>){0,2} <general_extension>{0,3} <trailer>
-<body89_gct2> ::= <screen_gct2> <gct_extension>{0,3} <controlled_render_small> (<gct_extension>{0,2} <controlled_render_small>){0,2} <gct_extension>{0,3} <trailer>
-<body89_gct4> ::= <screen_gct4> <gct_extension>{0,3} <controlled_render_small> (<gct_extension>{0,2} <controlled_render_small>){0,2} <gct_extension>{0,3} <trailer>
-<body89_gct256> ::= <screen_gct256> <gct_extension>{0,3} <controlled_render_large> (<gct_extension>{0,2} <controlled_render_large>){0,2} <gct_extension>{0,3} <trailer>
+<body89_gct2> ::= <screen_gct2> <gct_extension>{0,3} <rendering_small> <gct_extension>{0,3} <trailer>
+<body89_gct4> ::= <screen_gct4> <gct_extension>{0,3} <rendering_small> <gct_extension>{0,3} <trailer>
+<body89_gct256> ::= <screen_gct256> <gct_extension>{0,3} <rendering_large> <gct_extension>{0,3} <trailer>
 
 # Logical Screen Descriptor and the immediately following optional global table.
 <screen_no_gct> ::= <screen_dimensions> <packed_no_gct> "\x00" <pixel_aspect>
@@ -49,8 +49,14 @@
 
 # Rendering blocks. A Graphic Control Extension is adjacent to the rendering block it controls.
 <controlled_image_local> ::= <graphic_control>? <image_local_required>
-<controlled_render_small> ::= <graphic_control>? <image_active_small> | <graphic_control>? <plain_text_extension>
-<controlled_render_large> ::= <graphic_control>? <image_active_large> | <graphic_control>? <plain_text_extension>
+<controlled_image_small> ::= <graphic_control>? <image_active_small>
+<controlled_image_large> ::= <graphic_control>? <image_active_large>
+<controlled_render_small> ::= <controlled_image_small> | <graphic_control>? <plain_text_extension>
+<controlled_render_large> ::= <controlled_image_large> | <graphic_control>? <plain_text_extension>
+
+# One to three rendering blocks, at least one of them an image: a file with only plain text has no picture to read.
+<rendering_small> ::= (<controlled_render_small> <gct_extension>{0,2})? <controlled_image_small> (<gct_extension>{0,2} <controlled_render_small>)?
+<rendering_large> ::= (<controlled_render_large> <gct_extension>{0,2})? <controlled_image_large> (<gct_extension>{0,2} <controlled_render_large>)?
 
 # All images are a valid 1x1 raster positioned at the origin; rare descriptor flags and local tables vary.
 <image_local_required> ::= "\x2c\x00\x00\x00\x00\x01\x00\x01\x00" (<local_2> <image_data_2> | <local_4> <image_data_2> | <local_256> <image_data_8>)

@@ -1,7 +1,7 @@
 format: webp
 kind: webp-container
 description: WebP RIFF container in all five file shapes; image data is filler, so
-  files do not decode
+  only the container can be read
 fanbase: 0.5.0
 fandango: '>=1.3'
 requires: []
@@ -9,7 +9,7 @@ authors:
 - The Fandango Fuzzer Team
 license: Apache-2.0
 decodes: always
-version: '1.1'
+version: '1.2'
 title: WebP
 extensions:
 - webp
